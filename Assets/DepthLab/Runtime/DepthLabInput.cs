@@ -97,7 +97,7 @@ namespace DepthLab
                 (IsPageActive(app.homePage) || IsPageActive(app.chapterPage) ||
                  IsPageActive(app.detailPage) || IsPageActive(app.creditsPage) ||
                  IsPageActive(app.finalPage));
-            bool canInteract = app != null && (app.IsPlaying || app.IsTutorial || home) &&
+            bool canInteract = app != null && (app.IsPlaying || app.IsTutorial || app.IsFreeRoam || home) &&
                 !app.IsPaused && focused && !IsPageActive(app.settingsPage) &&
                 !IsPageActive(app.modalPage) && !IsPageActive(app.pausePage) &&
                 (xrActive || !IsTyping());
@@ -327,7 +327,7 @@ namespace DepthLab
             turnLatched = true;
         }
 
-        private bool IsPointerOverUI()
+        internal bool IsPointerOverUI()
         {
             EventSystem events = EventSystem.current;
             Mouse mouse = Mouse.current;

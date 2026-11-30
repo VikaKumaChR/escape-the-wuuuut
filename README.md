@@ -193,6 +193,7 @@ Full backlog, risks and the teammate review checklist: **[Development plan](docs
 | How to play | [how-to-play.md](docs/en/how-to-play.md) | [how-to-play.md](docs/ko/how-to-play.md) |
 | Development plan | [dev-plan.md](docs/en/dev-plan.md) | [dev-plan.md](docs/ko/dev-plan.md) |
 | Localization | [localization.md](docs/en/localization.md) | [localization.md](docs/ko/localization.md) |
+| Absurd Annex (pixel textures, puzzles, telemetry) | [absurd-annex.md](docs/en/absurd-annex.md) | [absurd-annex.md](docs/ko/absurd-annex.md) |
 | Twisted Space setup (prototype) | [twisted-space-setup.md](docs/en/twisted-space-setup.md) | [twisted-space-setup.md](docs/ko/twisted-space-setup.md) |
 | Twisted Space demo guide (prototype) | [twisted-space-demo-guide.md](docs/en/twisted-space-demo-guide.md) | [twisted-space-demo-guide.md](docs/ko/twisted-space-demo-guide.md) |
 | Glossary (中文 · EN · 한국어) | [glossary.md](docs/glossary.md) | |

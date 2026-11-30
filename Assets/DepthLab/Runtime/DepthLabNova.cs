@@ -45,7 +45,7 @@ namespace DepthLab
         {
             if (externallyDriven)
             {
-                if (app == null || !app.IsPlaying || app.IsPaused) SetExternalPaused(true);
+                if (app == null || !(app.IsPlaying || app.IsFreeRoam) || app.IsPaused) SetExternalPaused(true);
                 return;
             }
             RestoreAudioOwnership();

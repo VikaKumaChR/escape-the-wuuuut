@@ -193,6 +193,7 @@ docs/                 2개 언어 문서(en/, ko/), 용어집, 이미지
 | 플레이 방법 | [how-to-play.md](docs/en/how-to-play.md) | [how-to-play.md](docs/ko/how-to-play.md) |
 | 개발 계획 | [dev-plan.md](docs/en/dev-plan.md) | [dev-plan.md](docs/ko/dev-plan.md) |
 | 현지화 | [localization.md](docs/en/localization.md) | [localization.md](docs/ko/localization.md) |
+| 황당 별관(픽셀 텍스처, 퍼즐, 텔레메트리) | [absurd-annex.md](docs/en/absurd-annex.md) | [absurd-annex.md](docs/ko/absurd-annex.md) |
 | Twisted Space 설정(프로토타입) | [twisted-space-setup.md](docs/en/twisted-space-setup.md) | [twisted-space-setup.md](docs/ko/twisted-space-setup.md) |
 | Twisted Space 데모 가이드(프로토타입) | [twisted-space-demo-guide.md](docs/en/twisted-space-demo-guide.md) | [twisted-space-demo-guide.md](docs/ko/twisted-space-demo-guide.md) |
 | 용어집(中文 · EN · 한국어) | [glossary.md](docs/glossary.md) | |

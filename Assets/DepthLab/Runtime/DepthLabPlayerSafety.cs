@@ -12,6 +12,7 @@ namespace DepthLab
         [Min(.1f)] public float recoveryDepth = 1.5f;
         private float fallingSpeed;
         private int chapter = int.MinValue;
+        private IDepthLabActivity activity;
         private Vector3 safeFeet;
         private bool warned;
         private readonly RaycastHit[] floorHits = new RaycastHit[32];
@@ -31,11 +32,16 @@ namespace DepthLab
             CharacterController motor = app.input.motor;
             if (!motor.enabled || app.IsPaused)
                 return;
-            if (chapter != app.ActiveChapter)
+            if (chapter != app.ActiveChapter || !ReferenceEquals(activity, app.ActiveActivity))
             {
                 chapter = app.ActiveChapter;
+                activity = app.ActiveActivity;
+                // A free-roam activity starts where the app teleported the player, not at the hidden hub.
                 safeFeet = chapter >= 0 && chapter < app.chapters.Length
-                    ? app.chapters[chapter].spawnPoint.position : Vector3.zero;
+                    ? app.chapters[chapter].spawnPoint.position
+                    : activity != null
+                        ? new Vector3(app.Head.position.x, app.playerRoot.position.y, app.Head.position.z)
+                        : Vector3.zero;
                 fallingSpeed = 0f;
             }
             Vector3 feet = app.Head.position;
@@ -47,7 +53,7 @@ namespace DepthLab
             }
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.rKey.wasPressedThisFrame &&
-                (app.IsPlaying || app.IsTutorial))
+                (app.IsPlaying || app.IsTutorial || app.IsFreeRoam))
             {
                 Recover();
                 return;

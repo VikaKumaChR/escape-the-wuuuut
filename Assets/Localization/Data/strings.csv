@@ -414,3 +414,75 @@ DEPTHLAB   /   沉浸式感知研究,DEPTHLAB   /   IMMERSIVE PERCEPTION RESEARC
 左键抓取 · 滚轮远近 · 右键观察 · WASD 移动,LMB grab · Scroll depth · RMB look · WASD move,왼쪽 클릭 잡기 · 휠 거리 · 오른쪽 클릭 시점 · WASD 이동,editor DepthLabPresentationUpgrade
 相信你的视角，\n不必相信眼前的空间。,"Trust your point of view,\nnot the space in front of you.","당신의 시점을 믿으세요,\n눈앞의 공간이 아니라.",editor DemoOpeningMenuUpgrade
 第一章   /   视差观测室,CHAPTER 1   /   PARALLAX OBSERVATORY,제1장   /   시차 관측실,editor DemoOpeningMenuUpgrade
+欢迎来到荒诞附馆，我是本馆认证讲师诺娃。第一课：看起来多大，它就有多大。按住扳机或鼠标左键抓起木箱，看向远处再松手，用它把压力板压到 60 公斤。,"Welcome to the Absurd Annex. I'm Nova, your certified instructor. Lesson one: things are exactly as big as they look. Hold the trigger or left mouse button to grab the crate, look far away, then let go, and use it to push the pressure plate to 60 kg.","황당 별관에 오신 것을 환영합니다. 저는 공인 강사 노바예요. 첫 번째 수업: 보이는 만큼 커집니다. 트리거나 마우스 왼쪽 버튼을 누른 채 상자를 잡고, 먼 곳을 본 뒤 놓으세요. 그 상자로 압력판을 60kg까지 눌러 주세요.",AbsurdLines absurd tone
+很好。木箱会飞到你看着的地方，越远越大，因为它很爱面子。松手后，体重按新身材计算。,"Good. The crate flies to wherever you look, and the farther it goes the bigger it gets, because it cares about appearances. Once you let go, its weight matches its new figure.","좋아요. 상자는 당신이 보는 곳으로 날아가고, 멀수록 커집니다. 체면을 아주 중시하거든요. 놓는 순간 몸무게는 새 덩치에 맞춰 계산됩니다.",AbsurdLines absurd tone
+压力板表示：重量不够，诚意也不够。抓起木箱，看向更远处再松手，让它长大一点。,"The pressure plate says: not heavy enough, and not sincere enough either. Grab the crate, look farther away and let go so it grows a little.",압력판의 말: 무게도 부족하고 성의도 부족하대요. 상자를 잡고 더 먼 곳을 본 뒤 놓아서 좀 더 키워 주세요.,AbsurdLines absurd tone
+压力板已被说服，大门开启。请勿感谢木箱，它会骄傲。,The pressure plate has been persuaded. The gate is open. Please don't thank the crate; it will get conceited.,압력판이 설득당했습니다. 문이 열렸어요. 상자에게 고맙다고 하지 마세요. 우쭐해지거든요.,AbsurdLines absurd tone
+这里是钓鱼厅。钥匙在高台上，本馆不提供梯子，只提供钓竿。钓竿在入口右侧的架子上，点一下就能拿。,"This is the Fishing Hall. The key is up on the ledge. We don't provide ladders, only fishing rods. The rod is on the rack to the right of the entrance; click it to take it.",여기는 낚시 홀입니다. 열쇠는 높은 단 위에 있어요. 본관은 사다리 대신 낚싯대만 제공합니다. 낚싯대는 입구 오른쪽 거치대에 있으니 클릭해서 가져가세요.,AbsurdLines absurd tone
+钓竿已装备。标准姿势：用射线对准目标，按住扳机，像赶苍蝇一样挥出去再松开，挥得越快飞得越远。收线请转动手腕，方向随意，或按住 A/X。B/Y 是后悔键。,"Rod equipped. Standard form: aim the ray at the target, hold the trigger, swing like you're shooing a fly, then release; the faster the swing, the farther it flies. To reel in, twist your wrist (either direction) or hold A/X. B/Y is the regret button.",낚싯대 장착 완료. 표준 자세: 레이로 목표를 겨누고 트리거를 누른 채 파리를 쫓듯 휘두르고 놓으세요. 빠르게 휘두를수록 멀리 날아갑니다. 릴을 감으려면 손목을 돌리거나(방향은 자유) A/X를 누르세요. B/Y는 후회 버튼입니다.,AbsurdLines absurd tone
+钓竿已装备。按住左键蓄力，蓄得越久甩得越远，对准目标松开。收线请滚动滚轮或按住空格。F 是后悔键。,"Rod equipped. Hold the left mouse button to charge; the longer you charge, the farther it flies. Aim and release. Scroll the wheel or hold Space to reel in. F is the regret button.",낚싯대 장착 완료. 마우스 왼쪽 버튼을 눌러 힘을 모으세요. 오래 모을수록 멀리 날아갑니다. 목표를 겨누고 놓으세요. 휠을 굴리거나 스페이스를 누르면 릴을 감습니다. F는 후회 버튼입니다.,AbsurdLines absurd tone
+上钩了！注意：你收的是线，缩的是它。离你越近，它越小，这叫礼貌。,"Hooked! Note: you reel in the line, and it shrinks. The closer it gets, the smaller it becomes. That's called manners.","걸렸어요! 주의: 당신은 줄을 감고, 줄어드는 건 그것입니다. 가까워질수록 작아져요. 이게 바로 예의죠.",AbsurdLines absurd tone
+恭喜钓到一只靴子。按照钓鱼传统，靴子必须立刻放生。钥匙在高台上。,"Congratulations, you caught a boot. By fishing tradition, boots must be released immediately. The key is up on the ledge.","장화를 낚으셨네요, 축하합니다. 낚시 전통에 따라 장화는 즉시 방생해야 합니다. 열쇠는 높은 단 위에 있어요.",AbsurdLines absurd tone
+钥匙已入手，并且因为害羞缩小了。把它带到西墙门边的插槽，插槽只收 60 厘米的钥匙。,"Key acquired, and it shrank out of shyness. Bring it to the socket by the door in the west wall. The socket only accepts 60 cm keys.",열쇠 획득! 부끄러워서 작아졌네요. 서쪽 벽 문 옆의 슬롯으로 가져가세요. 슬롯은 60cm 열쇠만 받습니다.,AbsurdLines absurd tone
+插槽表示：这不是钥匙。插槽很有原则，只收钥匙。,The socket says: that is not a key. The socket has principles. Keys only.,슬롯의 말: 이건 열쇠가 아니래요. 슬롯은 원칙주의자라 열쇠만 받습니다.,AbsurdLines absurd tone
+太小了，插槽觉得被冒犯。抓住钥匙，看向更远处让它长大，再放进去。,"Too small; the socket feels insulted. Grab the key, look farther away so it grows, then put it in.",너무 작아서 슬롯이 모욕감을 느낍니다. 열쇠를 잡고 더 먼 곳을 봐서 키운 다음 넣으세요.,AbsurdLines absurd tone
+太大了，插槽吓坏了。抓住钥匙，看向更近处让它冷静缩小，再放进去。,"Too big; the socket is terrified. Grab the key, look closer so it calms down and shrinks, then put it in.",너무 커서 슬롯이 겁먹었어요. 열쇠를 잡고 더 가까운 곳을 봐서 진정시키고 줄인 다음 넣으세요.,AbsurdLines absurd tone
+完美尺寸，插槽很满意。西侧走廊已开放，请前往鸭子鉴定室。,Perfect size. The socket is pleased. The west corridor is open; please proceed to the Duck Appraisal Room.,"완벽한 크기, 슬롯이 만족했습니다. 서쪽 복도가 열렸으니 오리 감정실로 가세요.",AbsurdLines absurd tone
+这里是鸭子鉴定室。五只鸭子在你眼里一样大，但真实尺寸各不相同。请站在门口，点击真实尺寸最大的那只。鉴定口诀：鸭子不会说谎，距离会。,"This is the Duck Appraisal Room. All five ducks look the same size to you, but their real sizes differ. Stay at the doorway and click the duck that is truly the largest. Appraiser's motto: ducks don't lie, distance does.","여기는 오리 감정실입니다. 다섯 오리는 눈에는 같은 크기로 보이지만 실제 크기는 모두 다릅니다. 문 앞에 서서 실제로 가장 큰 오리를 클릭하세요. 감정 비결: 오리는 거짓말하지 않아요, 거리가 하죠.",AbsurdLines absurd tone
+这只鸭子只是离你比较近，并不比较大。鸭子协会提醒：近大远小是视觉，不是鸭格。请再试一次。,"This duck is only closer to you, not bigger. The Duck Association reminds you: near-big, far-small is vision, not duck character. Please try again.","이 오리는 더 가까울 뿐, 더 크지 않아요. 오리 협회 안내: 가까우면 크고 멀면 작아 보이는 건 시각이지 오리의 인격이 아닙니다. 다시 시도하세요.",AbsurdLines absurd tone
+鉴定正确！最远的鸭子其实最大。请沿走廊继续前进，行走时请目视前方，这是走廊礼仪。,Correct appraisal! The farthest duck is actually the biggest. Please continue along the corridor and look straight ahead while walking; it's corridor etiquette.,감정 정답! 가장 먼 오리가 사실 가장 큽니다. 복도를 따라 계속 가세요. 걸을 때는 앞을 보세요. 복도 예절입니다.,AbsurdLines absurd tone
+到达随堂测验室。请保持镇定，测验马上开始。,You have reached the pop-quiz room. Stay calm; the quiz is about to begin.,"쪽지시험실에 도착했습니다. 침착하세요, 곧 시험이 시작됩니다.",AbsurdLines absurd tone
+随堂测验！请凭感觉指向你最初进入本馆的位置，按扳机或左键确认。指错不扣分，只扣面子。,"Pop quiz! Point by feel toward the place where you first entered the annex, then press the trigger or left mouse button to confirm. Wrong answers cost no points, only dignity.",쪽지시험! 감으로 별관에 처음 들어온 위치를 가리키고 트리거나 왼쪽 버튼으로 확인하세요. 틀려도 감점은 없고 체면만 깎입니다.,AbsurdLines absurd tone
+最后一题，请诚实作答。诺娃保证不告诉任何人，除了数据表。,"Last question; please answer honestly. Nova promises not to tell anyone, except the spreadsheet.",마지막 문제입니다. 솔직하게 답해 주세요. 노바는 아무에게도 말하지 않을게요. 데이터 시트만 빼고요.,AbsurdLines absurd tone
+全部完成！你已获得荒诞附馆结业证书（隐形）。6 秒后返回大厅。,All done! You have earned the Absurd Annex certificate (invisible). Returning to the hub in 6 seconds.,모두 완료! 황당 별관 수료증(투명)을 획득했습니다. 6초 후 로비로 돌아갑니다.,AbsurdLines absurd tone
+有东西掉出了世界。别担心，本馆支持退货，它已经回到原位。,"Something fell out of the world. Don't worry, we accept returns; it's back where it started.","무언가 세상 밖으로 떨어졌어요. 걱정 마세요, 본관은 반품을 받습니다. 원래 자리로 돌아왔어요.",AbsurdLines absurd tone
+走廊专用规则：请目视前方行走，本馆不对撞墙负责。,Corridor rule: look straight ahead while walking. The annex is not responsible for wall collisions.,복도 전용 규칙: 앞을 보고 걸으세요. 본관은 벽 충돌에 책임지지 않습니다.,AbsurdLines absurd tone
+欢迎来到附馆。按住扳机或鼠标左键抓起木箱，看向远处再松手：它会保持视角大小并放大，质量随体积增加。让压力板达到 60 公斤即可开门。,"Welcome to the annex. Hold the trigger or left mouse button to grab the crate, look far away, then let go: it keeps its visual size and grows, and its mass increases with volume. Bring the pressure plate to 60 kg to open the gate.","별관에 오신 것을 환영합니다. 트리거나 마우스 왼쪽 버튼을 누른 채 상자를 잡고, 먼 곳을 본 뒤 놓으세요. 상자는 보이는 크기를 유지한 채 커지고, 질량은 부피에 따라 늘어납니다. 압력판을 60kg으로 만들면 문이 열립니다.",AbsurdLines neutral tone
+已抓取。木箱会移到视线落点，越远越大；松手后按新尺寸计算质量。,Grabbed. The crate moves to where you look and grows with distance; after release its mass follows the new size.,잡았습니다. 상자는 시선이 닿는 곳으로 이동하고 멀수록 커집니다. 놓으면 새 크기에 따라 질량이 계산됩니다.,AbsurdLines neutral tone
+重量不足。抓起木箱，看向更远处再松手，使它变大变重。,"Not enough weight. Grab the crate, look farther away and let go to make it bigger and heavier.",무게가 부족합니다. 상자를 잡고 더 먼 곳을 본 뒤 놓아서 더 크고 무겁게 만드세요.,AbsurdLines neutral tone
+压力板已激活，大门开启。,Pressure plate activated. The gate is open.,압력판이 활성화되었습니다. 문이 열렸습니다.,AbsurdLines neutral tone
+这里是钓鱼厅。钥匙在高台上，无法直接拿到。钓竿在入口右侧的架子上，点击即可装备。,This is the Fishing Hall. The key is on the ledge and cannot be reached directly. The rod is on the rack to the right of the entrance; click it to equip.,여기는 낚시 홀입니다. 열쇠는 높은 단 위에 있어 직접 잡을 수 없습니다. 낚싯대는 입구 오른쪽 거치대에 있으며 클릭하면 장착됩니다.,AbsurdLines neutral tone
+钓竿已装备。用射线对准目标，按住扳机并挥动手柄，松开扳机即抛出，挥得越快抛得越远。转动手腕或按住 A/X 收线，按 B/Y 放下物体或收起钓竿。,"Rod equipped. Aim the ray at the target, hold the trigger and swing the controller; release the trigger to cast. A faster swing throws farther. Twist your wrist or hold A/X to reel in; press B/Y to drop the object or put the rod away.","낚싯대 장착 완료. 레이로 목표를 겨누고 트리거를 누른 채 컨트롤러를 휘두르고, 트리거를 놓으면 던집니다. 빠르게 휘두를수록 멀리 던집니다. 손목을 돌리거나 A/X를 눌러 릴을 감고, B/Y로 물체를 놓거나 낚싯대를 넣습니다.",AbsurdLines neutral tone
+钓竿已装备。按住左键蓄力，蓄力越久抛得越远，对准目标松开。滚动滚轮或按住空格收线，按 F 放下物体或收起钓竿。,Rod equipped. Hold the left mouse button to charge; longer charging casts farther. Aim and release. Scroll the wheel or hold Space to reel in; press F to drop the object or put the rod away.,"낚싯대 장착 완료. 마우스 왼쪽 버튼을 눌러 힘을 모으세요. 오래 모을수록 멀리 던집니다. 목표를 겨누고 놓으세요. 휠을 굴리거나 스페이스를 눌러 릴을 감고, F로 물체를 놓거나 낚싯대를 넣습니다.",AbsurdLines neutral tone
+已钩住。收线时物体会被拉近，并按视角同步缩小。,"Hooked. Reeling pulls the object closer and shrinks it in proportion, keeping its visual size.",걸렸습니다. 릴을 감으면 물체가 가까워지며 보이는 크기에 맞춰 함께 줄어듭니다.,AbsurdLines neutral tone
+钓到的是靴子，它会自动脱钩。钥匙在高台上。,That's a boot; it unhooks automatically. The key is on the ledge.,장화가 걸렸습니다. 자동으로 풀립니다. 열쇠는 높은 단 위에 있습니다.,AbsurdLines neutral tone
+已钓到钥匙，它在拉近时缩小了。插槽在西墙门边，只接受约 60 厘米的钥匙。,Key caught; it shrank as it was pulled in. The socket is by the door in the west wall and only accepts a key of about 60 cm.,열쇠를 낚았습니다. 당기는 동안 작아졌습니다. 슬롯은 서쪽 벽 문 옆에 있으며 약 60cm 열쇠만 받습니다.,AbsurdLines neutral tone
+这不是钥匙。插槽只接受钥匙。,That is not the key. The socket only accepts the key.,이것은 열쇠가 아닙니다. 슬롯은 열쇠만 받습니다.,AbsurdLines neutral tone
+钥匙太小。抓住钥匙，看向更远处使其放大后再放入。,"The key is too small. Grab it, look farther away to enlarge it, then insert it.",열쇠가 너무 작습니다. 열쇠를 잡고 더 먼 곳을 봐서 키운 다음 넣으세요.,AbsurdLines neutral tone
+钥匙太大。抓住钥匙，看向更近处使其缩小后再放入。,"The key is too big. Grab it, look closer to shrink it, then insert it.",열쇠가 너무 큽니다. 열쇠를 잡고 더 가까운 곳을 봐서 줄인 다음 넣으세요.,AbsurdLines neutral tone
+尺寸正确。西侧走廊已开放，请前往鸭子房间。,Correct size. The west corridor is open; please go to the duck room.,크기가 맞습니다. 서쪽 복도가 열렸으니 오리 방으로 가세요.,AbsurdLines neutral tone
+尺寸判断任务：五只鸭子在你眼中一样大，但真实尺寸各不相同。请站在门口，点击真实尺寸最大的那只，注意它们离你多远。,"Size judgement task: the five ducks look the same size to you, but their real sizes differ. Stay at the doorway and click the duck that is truly the largest. Pay attention to how far away each one is.",크기 판단 과제: 다섯 오리는 같은 크기로 보이지만 실제 크기는 모두 다릅니다. 문 앞에 서서 실제로 가장 큰 오리를 클릭하세요. 각각 얼마나 멀리 있는지 살펴보세요.,AbsurdLines neutral tone
+不对。这只鸭子离你较近，所以只是看起来一样大。请再试一次。,"Incorrect. This duck is closer to you, so it only looks the same size. Please try again.",틀렸습니다. 이 오리는 더 가까워서 같은 크기로 보일 뿐입니다. 다시 시도하세요.,AbsurdLines neutral tone
+正确，最远的鸭子真实尺寸最大。请沿走廊继续前进，行走时请看向前方。,Correct; the farthest duck is truly the largest. Please continue along the corridor and look ahead while walking.,정답입니다. 가장 먼 오리가 실제로 가장 큽니다. 복도를 따라 계속 가세요. 걸을 때는 앞을 보세요.,AbsurdLines neutral tone
+已到达测验地点，测验马上开始。,You have reached the quiz location. The quiz will begin shortly.,시험 장소에 도착했습니다. 곧 시험이 시작됩니다.,AbsurdLines neutral tone
+空间定向任务：请凭感觉指向你最初进入本馆的位置，按扳机或左键确认。,"Spatial orientation task: point by feel toward the place where you first entered the annex, then press the trigger or left mouse button to confirm.",공간 방향 과제: 감으로 별관에 처음 들어온 위치를 가리키고 트리거나 왼쪽 버튼으로 확인하세요.,AbsurdLines neutral tone
+最后一个问题，请在面板上选择答案。,Final question. Please choose your answer on the panel.,마지막 질문입니다. 패널에서 답을 선택하세요.,AbsurdLines neutral tone
+任务完成，感谢参与。6 秒后返回大厅。,Task complete. Thank you for participating. Returning to the hub in 6 seconds.,과제 완료. 참여해 주셔서 감사합니다. 6초 후 로비로 돌아갑니다.,AbsurdLines neutral tone
+物体掉出场景，已恢复到初始位置。,An object fell out of the scene and has been returned to its starting position.,물체가 장면 밖으로 떨어져 처음 위치로 복구되었습니다.,AbsurdLines neutral tone
+请看向前方，沿走廊继续前进。,Please look ahead and continue along the corridor.,앞을 보고 복도를 따라 계속 가세요.,AbsurdLines neutral tone
+需要 {0} kg / 当前 {1} kg,Need {0} kg / Now {1} kg,필요 {0}kg / 현재 {1}kg,PressurePlate
+压力板已激活,Plate activated,압력판 활성화됨,PressurePlate
+你觉得这个房间和刚才的鸭子房间位于同一位置吗？,Do you think this room is in the same place as the duck room you saw earlier?,이 방이 아까 본 오리 방과 같은 위치에 있다고 생각하나요?,ProbeQuestion
+是,Yes,예,ProbeQuestion
+否,No,아니요,ProbeQuestion
+荒诞附馆,Absurd Annex,황당 별관,AbsurdPortal; editor AbsurdAnnexBuilder
+完成 Lab 04 后开放,Opens after completing Lab 04,Lab 04 완료 후 개방,AbsurdPortal
+已开放：通关后的额外关卡,Open: bonus level after the four labs,개방됨: 네 실험실 이후의 보너스 레벨,AbsurdPortal
+进入荒诞附馆,Enter the Absurd Annex,황당 별관 입장,AbsurdPortal
+受试者 {0},Participant {0},참가자 {0},AbsurdPortal
+像素纹理：开,Pixel textures: ON,픽셀 텍스처: 켬,AbsurdPortal
+像素纹理：关,Pixel textures: OFF,픽셀 텍스처: 끔,AbsurdPortal
+讲解语气：荒诞,Tutor tone: absurd,안내 어조: 황당,AbsurdPortal
+讲解语气：中性,Tutor tone: neutral,안내 어조: 중립,AbsurdPortal
+试点解锁：开,Pilot unlock: ON,파일럿 잠금 해제: 켬,AbsurdPortal
+试点解锁：关,Pilot unlock: OFF,파일럿 잠금 해제: 끔,AbsurdPortal
+钓鱼厅,Fishing Hall,낚시 홀,editor AbsurdAnnexBuilder
+钓竿架：点击装备,Rod rack: click to equip,낚싯대 거치대: 클릭하여 장착,editor AbsurdAnnexBuilder
+钥匙插槽：仅限 60 厘米,Key socket: 60 cm only,열쇠 슬롯: 60cm 전용,editor AbsurdAnnexBuilder
+鸭子房间,Duck Room,오리 방,editor AbsurdAnnexBuilder
+测验室,Quiz Room,시험실,editor AbsurdAnnexBuilder
+诺娃 · 附馆讲解员,Nova · Annex Guide,노바 · 별관 안내원,editor AbsurdAnnexBuilder
+长提示自动翻页,Long messages turn pages automatically,긴 안내는 자동으로 넘어갑니다,editor AbsurdAnnexBuilder
+再说一遍,Say again,다시 말하기,editor AbsurdAnnexBuilder
+每次进入生成一个 CSV 行为数据文件,Each visit writes one CSV behaviour log,입장할 때마다 CSV 행동 기록 파일 하나가 생성됩니다,editor AbsurdAnnexBuilder
+桌面：左键抓取或抛竿，滚轮或空格收线，F 放下；Quest：扳机、转腕或 A/X、B/Y,"Desktop: left mouse grabs or casts, wheel or Space reels, F drops; Quest: trigger, wrist twist or A/X, B/Y","데스크톱: 왼쪽 클릭 잡기·던지기, 휠 또는 스페이스 감기, F 놓기; Quest: 트리거, 손목 돌리기 또는 A/X, B/Y",editor AbsurdAnnexBuilder

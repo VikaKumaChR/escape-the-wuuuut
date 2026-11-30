@@ -45,3 +45,7 @@ crashlytics-build.properties
 
 # ---- Local backups made by the DepthLab installer
 /Backups/
+
+# ---- Third-party texture packs imported for local use only (never commit)
+/Assets/DepthLab/LocalOnly/
+/Assets/DepthLab/LocalOnly.meta

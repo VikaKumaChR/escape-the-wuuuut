@@ -38,6 +38,8 @@ namespace DepthLab
         public bool IsPaused { get; private set; }
         public bool IsTutorial { get; private set; }
         public int ActiveChapter { get; private set; } = -1;
+        public IDepthLabActivity ActiveActivity { get; private set; }
+        public bool IsFreeRoam => ActiveActivity != null && (!(ActiveActivity is Object unityObject) || unityObject != null);
         public float ElapsedSeconds { get; private set; }
         public int Mistakes { get; private set; }
         public int Hints { get; private set; }
@@ -95,7 +97,7 @@ namespace DepthLab
                 uiModule.enableMouseInput = !xr;
                 lastXR = xr;
             }
-            input.MovementEnabled = (IsPlaying || IsTutorial) && !IsPaused;
+            input.MovementEnabled = (IsPlaying || IsTutorial || IsFreeRoam) && !IsPaused;
             if (!IsPlaying || IsPaused) return;
             ElapsedSeconds += Time.unscaledDeltaTime;
             int progress = chapters[ActiveChapter].Progress;
@@ -147,6 +149,7 @@ namespace DepthLab
                 case LabAction.Replay:
                     if (IsTutorial) StartTutorial();
                     else if (ActiveChapter >= 0) StartChapter(ActiveChapter, true);
+                    else if (IsFreeRoam) RestartActivity();
                     break;
                 case LabAction.PlayAgain: StartChapter(0); break;
                 case LabAction.NextChapter:
@@ -177,8 +180,31 @@ namespace DepthLab
             RefreshProgress();
             ShowPage(homePage);
         }
+        /// <summary>Hands the player to a free-roam activity outside the scored chapters. Pause, retry and menu keep working.</summary>
+        public bool BeginActivity(IDepthLabActivity activity, Vector3 spawn)
+        {
+            if (activity == null || (activity is Object unityObject && unityObject == null) || IsPaused) return false;
+            LeaveGameplay();
+            ActiveChapter = -1;
+            menuSpace.SetActive(false);
+            ShowPage(null);
+            ActiveActivity = activity;
+            TeleportTo(spawn);
+            return true;
+        }
+        private void RestartActivity()
+        {
+            IDepthLabActivity activity = ActiveActivity;
+            IsPaused = false;
+            ShowPage(null);
+            activity.SetActivityPaused(false);
+            activity.RestartActivity();
+        }
         private void LeaveGameplay()
         {
+            IDepthLabActivity activity = ActiveActivity;
+            ActiveActivity = null;
+            if (activity != null && (!(activity is Object unityObject) || unityObject != null)) activity.EndActivity();
             input.MovementEnabled = false;
             input.ResetPose();
             foreach (DepthLabChapter chapter in chapters)
@@ -317,11 +343,12 @@ namespace DepthLab
         public void TogglePause()
         {
             if (IsPaused) Resume();
-            else if (IsPlaying || IsTutorial)
+            else if (IsPlaying || IsTutorial || IsFreeRoam)
             {
                 IsPaused = true;
                 input.MovementEnabled = false;
                 if (ActiveChapter >= 0) chapters[ActiveChapter].SetPaused(true);
+                if (IsFreeRoam) ActiveActivity.SetActivityPaused(true);
                 hud.SetActive(false);
                 PlaceModal();
                 ShowPage(pausePage);
@@ -332,16 +359,22 @@ namespace DepthLab
             if (!IsPaused) return;
             IsPaused = false;
             if (IsTutorial) ShowPage(tutorialPage);
-            else
+            else if (IsFreeRoam)
+            {
+                ActiveActivity.SetActivityPaused(false);
+                ShowPage(null);
+            }
+            else if (ActiveChapter >= 0)
             {
                 chapters[ActiveChapter].SetPaused(false);
                 ShowPage(null);
                 hud.SetActive(true);
             }
+            else ShowMenu();
         }
         private void ShowSettings()
         {
-            settingsFromPause = IsPlaying || IsTutorial;
+            settingsFromPause = IsPlaying || IsTutorial || IsFreeRoam;
             if (settingsFromPause && !IsPaused) TogglePause();
             settingsView.Refresh();
             ShowPage(settingsPage);
