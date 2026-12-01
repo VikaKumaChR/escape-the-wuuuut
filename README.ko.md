@@ -201,6 +201,7 @@ docs/                 2개 언어 문서(en/, ko/), 용어집, 이미지
 ## 🙏 크레딧
 
 - **아트** — PNG 텍스처, 아이콘, 오프닝 키 아트는 이 프로젝트를 위해 절차적으로 제작했습니다([크레딧](Assets/TwistedSpace/Demo/Art/CREDITS.txt)).
+- **황당 별관 아트** — 마인크래프트 블록 텍스처는 프로젝트의 `Texture/minecraft` 팩에서(`Assets/DepthLab/Minecraft`로 복사), 모빌슈트·탱크·병사·무기 모델은 프로젝트의 `Models` 폴더에서 가져왔습니다(`Tools/pdx_to_unity.py`로 `Assets/DepthLab/ReferenceModels`에 변환).
 - **폰트** — Noto Sans CJK SC Medium, © Google / Adobe, [SIL Open Font License 1.1](Assets/TwistedSpace/Demo/Fonts/OFL.txt).
 - **오디오** — 프로젝트 안에서 절차적으로 생성(`Assets/DepthLab/Generated`).
 - **Unity 패키지** — URP, XR Interaction Toolkit(XR Device Simulator 샘플 포함), Input System, TextMeshPro.

@@ -14,9 +14,10 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 namespace DepthLab.Editor
 {
     /// <summary>
-    /// DEPTHLAB/Absurd Annex/Build Or Rebuild: generates the post-lab annex at x = 60 from primitives (no imported
-    /// models), its Nova tutor and the hub portal console, then runs the pixel-texture pass. Re-running replaces
-    /// only objects carrying AbsurdAnnex/AbsurdPortal; existing hierarchy names are never touched.
+    /// DEPTHLAB/Absurd Annex/Build Or Rebuild: generates the post-lab annex at x = 60 from primitives plus the
+    /// project's own reference models (Models folder, via ReferenceModelTools), its Nova tutor and the hub portal
+    /// console, then runs the pixel-texture pass. Re-running replaces only objects carrying AbsurdAnnex/AbsurdPortal;
+    /// existing hierarchy names are never touched.
     /// </summary>
     public static class AbsurdAnnexBuilder
     {
@@ -49,6 +50,7 @@ namespace DepthLab.Editor
             TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             if (font == null || font.material == null)
                 throw new InvalidOperationException("Missing installed DepthLab font: " + FontPath);
+            int models = BuildReferenceModels();
 
             Undo.IncrementCurrentGroup();
             int undo = Undo.GetCurrentGroup();
@@ -79,12 +81,16 @@ namespace DepthLab.Editor
 
             AbsurdPortal portal = BuildPortal(app, annex, font);
             int textured = ApplyPixelTextures();
+            int paired = ReferenceModelTools.RegisterTextureCondition(scene,
+                rootObject.GetComponentsInChildren<Renderer>(true));
             EditorSceneManager.MarkSceneDirty(scene);
             Undo.CollapseUndoOperations(undo);
             Selection.activeGameObject = rootObject;
             Debug.Log("Absurd annex built at x = 60 (inactive until entered) with portal '" + portal.name +
-                "' beside the hub menu; pixel pass changed " + textured + " renderers. Save the scene, then run " +
-                "DEPTHLAB/Localization/Apply Chinese In Place to pre-bake the new Chinese glyphs.", rootObject);
+                "' beside the hub menu; " + models + " reference models built (" + paired +
+                " flat/textured pairs added to the texture switch); pixel pass changed " + textured + " renderers. " +
+                "Save the scene, then run DEPTHLAB/Localization/Apply Chinese In Place to pre-bake the new Chinese " +
+                "glyphs.", rootObject);
         }
 
         [MenuItem("DEPTHLAB/Absurd Annex/Remove")]
@@ -118,6 +124,21 @@ namespace DepthLab.Editor
             {
                 Debug.LogError("Annex built, but the pixel-texture pass failed: " + exception.Message +
                     " Run DEPTHLAB/Pixel Textures manually after fixing it.");
+                return 0;
+            }
+        }
+
+        /// <summary>Converts every model in Assets/DepthLab/ReferenceModels into meshes, materials and prefabs.</summary>
+        private static int BuildReferenceModels()
+        {
+            try
+            {
+                return ReferenceModelTools.BuildAll();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("Reference models could not be built; the annex is built without the ones that fail: " +
+                    exception.Message);
                 return 0;
             }
         }
@@ -227,6 +248,12 @@ namespace DepthLab.Editor
             plate.top = top.transform;
             plate.readout = Label3D(plateRoot, "Plate Readout", "需要 60 kg / 当前 0 kg", new Vector3(0f, 1.7f, .95f),
                 Quaternion.identity, 2.4f, Cyan, font, new Vector2(4f, 1f));
+
+            // A 1.8 m human is the one familiar-size cue in the annex (the mobile suits in the hall have no true size).
+            if (Model(lobby, "Militia Guard", "AGL_militia_infantry", new Vector3(3.9f, 0f, 6.1f),
+                    Quaternion.Euler(0f, 180f, 0f), 1, 1.8f, true) != null)
+                Label3D(lobby, "Guard Sign", "保安：已就位（姿势仅供参考）", new Vector3(3.9f, 2.25f, 6.1f),
+                    Quaternion.identity, 1.4f, Cyan, font, new Vector2(2.4f, .7f));
         }
 
         private static void BuildHall(Transform root, AbsurdAnnex annex, Palette p, TMP_FontAsset font)
@@ -251,6 +278,7 @@ namespace DepthLab.Editor
             BuildBoot(hall, annex, p);
             annex.rod = BuildRod(hall, root, annex, p, font);
             BuildSocket(hall, annex, p, font);
+            BuildExhibits(hall, annex, p, font);
         }
 
         private static void BuildKey(Transform hall, AbsurdAnnex annex, Palette p)
@@ -298,9 +326,15 @@ namespace DepthLab.Editor
             anchor.localRotation = Quaternion.Euler(0f, -90f, 0f);
             Label3D(rack, "Rack Sign", "钓竿架：点击装备", new Vector3(0f, 1.75f, 0f), Quaternion.identity, 2f, Cyan, font,
                 new Vector2(3f, .8f));
+            // Decor only (no collider): clicks still land on the rack table and equip the rod.
+            Model(rack, "AK-12 Display", "AK12", new Vector3(0f, 1f, -.21f),
+                Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(0f, 0f, 90f), 2, .94f, false);
 
             Transform rodRoot = Group(anchor, "Fishing Rod");
-            Box(rodRoot, "Handle", new Vector3(0f, 0f, .15f), new Vector3(.05f, .05f, .3f), p.rod, false);
+            // The grip is the project's beam-saber hilt; a wooden handle stands in when that model is missing.
+            if (Model(rodRoot, "Beam Saber Handle", "EFS_beamsord_01", new Vector3(0f, 0f, .15f), Quaternion.identity, 2,
+                    .3f, false, true) == null)
+                Box(rodRoot, "Handle", new Vector3(0f, 0f, .15f), new Vector3(.05f, .05f, .3f), p.rod, false);
             Box(rodRoot, "Pole", new Vector3(0f, 0f, .75f), new Vector3(.025f, .025f, .9f), p.rod, false);
             Box(rodRoot, "Reel", new Vector3(0f, -.05f, .25f), new Vector3(.08f, .08f, .08f), p.metal, false);
             Transform tip = Group(rodRoot, "Tip", new Vector3(0f, 0f, 1.2f));
@@ -347,6 +381,54 @@ namespace DepthLab.Editor
             socket.detectHalfExtents = new Vector3(.65f, .45f, .65f);
             Label3D(socketRoot, "Socket Sign", "钥匙插槽：仅限 60 厘米", new Vector3(0f, 1f, 0f),
                 Quaternion.Euler(0f, -90f, 0f), 2f, Cyan, font, new Vector2(3f, .8f));
+        }
+
+        /// <summary>
+        /// The project's own models as hall exhibits along the side walls, clear of the rack, socket, corridor door, pond,
+        /// key ledge and the central sight line to the key: 5 m mobile suits and a tank, plus a 60 cm figure of the
+        /// same RX-78 that forced perspective can blow up to statue size (a size-constancy joke). About 60k triangles.
+        /// </summary>
+        private static void BuildExhibits(Transform hall, AbsurdAnnex annex, Palette p, TMP_FontAsset font)
+        {
+            Transform exhibits = Group(hall, "Exhibits");
+            Quaternion faceEast = Quaternion.Euler(0f, 90f, 0f), faceWest = Quaternion.Euler(0f, -90f, 0f);
+            // TextMeshPro reads from its -Z side, so these turns make a sign readable from the east or west.
+            Quaternion readFromEast = Quaternion.Euler(0f, -90f, 0f);
+
+            if (Model(exhibits, "RX-78-2 Statue", "rx78", new Vector3(-4.6f, 0f, 31.5f), faceEast, 1, 5f, true) != null)
+                Label3D(exhibits, "RX-78-2 Plaque", "RX-78-2（1:1 实物大）：禁止钓鱼", new Vector3(-3.4f, .9f, 31.5f),
+                    readFromEast, 1.6f, Cyan, font, new Vector2(3.2f, .8f));
+            if (Model(exhibits, "Challenger 2 Tank", "ENG_medium_tank_Challenger_2", new Vector3(-4.35f, 0f, 24.3f),
+                    Quaternion.Euler(0f, 180f, 0f), 2, 7.6f, true) != null)
+                Label3D(exhibits, "Tank Plaque", "此坦克并非钓上来的", new Vector3(-2.7f, 1.2f, 24.3f), readFromEast, 1.6f,
+                    Cyan, font, new Vector2(3f, .8f));
+            Model(exhibits, "NT-1 Statue", "rx78nt1", new Vector3(4.6f, 0f, 15.5f), faceWest, 1, 5f, true);
+            Model(exhibits, "NT-1 Shield", "rx78nt1_shield", new Vector3(5.2f, 0f, 18.3f), faceWest, 1, 3.5f, true);
+            Model(exhibits, "NT-1 Gatling", "rx78nt1_gatling", new Vector3(3.3f, 0f, 12.4f), faceWest, 2, 1.1f, true);
+            Model(exhibits, "GM Cannon Statue", "rgc80", new Vector3(4.3f, 0f, 31f), faceWest, 1, 5f, true);
+            Model(exhibits, "NT-1 Beam Rifle", "rx78nt1_gun", new Vector3(5.25f, 0f, 34.2f), Quaternion.Euler(0f, 0f, 90f),
+                2, 3f, true);
+            BuildFigure(exhibits, annex, p, font);
+        }
+
+        /// <summary>A grabbable 60 cm RX-78 figure on a pedestal by the hall entrance (it only appears after the plate).</summary>
+        private static void BuildFigure(Transform parent, AbsurdAnnex annex, Palette p, TMP_FontAsset font)
+        {
+            const float PedestalHeight = .9f;
+            var spot = new Vector3(-3.6f, 0f, 10.2f);
+            GameObject figure = Model(parent, "RX-78-2 Figure", "rx78", spot + Vector3.up * PedestalHeight,
+                Quaternion.Euler(0f, 90f, 0f), 1, .6f, true);
+            if (figure == null) return;
+            Structure(parent, "Figure Pedestal", spot + Vector3.up * (PedestalHeight * .5f),
+                new Vector3(.6f, PedestalHeight, .6f), p.metal);
+            figure.AddComponent<Rigidbody>();
+            AbsurdBody body = figure.AddComponent<AbsurdBody>();
+            body.annex = annex;
+            body.id = "gundam_figure";
+            body.authoredMass = 1.5f;
+            figure.AddComponent<ForcedPerspectiveGrab>();
+            Label3D(parent, "Figure Sign", "1/144 模型：请勿放大", spot + new Vector3(0f, 2f, 0f),
+                Quaternion.Euler(0f, -90f, 0f), 1.6f, Cyan, font, new Vector2(2.6f, .7f));
         }
 
         private static void BuildCorridors(Transform root, Palette p)
@@ -679,6 +761,55 @@ namespace DepthLab.Editor
             body.authoredMass = mass;
             box.AddComponent<ForcedPerspectiveGrab>();
             return body;
+        }
+
+        /// <summary>
+        /// Places one of the project's reference models, uniformly scaled so its bounds measure
+        /// <paramref name="metres"/> along local axis <paramref name="axis"/> (1 = height, 2 = length) and turned by
+        /// <paramref name="rotation"/>. The bottom centre of the turned bounds lands on <paramref name="point"/>, or their
+        /// centre when <paramref name="centred"/>. Returns null, and the annex still builds, when the model is missing.
+        /// </summary>
+        private static GameObject Model(Transform parent, string name, string model, Vector3 point, Quaternion rotation,
+            int axis, float metres, bool collider, bool centred = false)
+        {
+            GameObject node;
+            try
+            {
+                if (!ReferenceModelTools.Exists(model))
+                    throw new FileNotFoundException("not in " + ReferenceModelTools.MeshSourceFolder);
+                node = ReferenceModelTools.Create(model, name, parent);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Absurd annex: reference model '" + model + "' skipped (" + exception.Message + ").");
+                return null;
+            }
+            Bounds bounds = node.GetComponent<MeshFilter>().sharedMesh.bounds;
+            float scale = metres / Mathf.Max(bounds.size[axis], 1e-4f);
+            Bounds turned = TurnedBounds(bounds, rotation, scale);
+            node.transform.localRotation = rotation;
+            node.transform.localScale = Vector3.one * scale;
+            node.transform.localPosition = point -
+                (centred ? turned.center : new Vector3(turned.center.x, turned.min.y, turned.center.z));
+            if (collider)
+            {
+                BoxCollider box = node.AddComponent<BoxCollider>();
+                box.center = bounds.center;
+                box.size = bounds.size;
+            }
+            return node;
+        }
+
+        private static Bounds TurnedBounds(Bounds bounds, Quaternion rotation, float scale)
+        {
+            var turned = new Bounds(rotation * (bounds.center * scale), Vector3.zero);
+            for (int corner = 0; corner < 8; corner++)
+            {
+                var sign = new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f,
+                    (corner & 4) == 0 ? -1f : 1f);
+                turned.Encapsulate(rotation * ((bounds.center + Vector3.Scale(bounds.extents, sign)) * scale));
+            }
+            return turned;
         }
 
         private static AbsurdDoor Door(Transform parent, string name, string id, Vector3 position, Vector3 size,

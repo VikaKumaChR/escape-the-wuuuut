@@ -201,6 +201,7 @@ Full backlog, risks and the teammate review checklist: **[Development plan](docs
 ## 🙏 Credits
 
 - **Art** — PNG textures, icons and the opening key art were procedurally authored for this project ([credits](Assets/TwistedSpace/Demo/Art/CREDITS.txt)).
+- **Absurd Annex art** — Minecraft block textures from the project's `Texture/minecraft` pack (copied to `Assets/DepthLab/Minecraft`), and the mobile-suit, tank, soldier and weapon models from the project's `Models` folder (converted to `Assets/DepthLab/ReferenceModels` by `Tools/pdx_to_unity.py`).
 - **Font** — Noto Sans CJK SC Medium, © Google / Adobe, [SIL Open Font License 1.1](Assets/TwistedSpace/Demo/Fonts/OFL.txt).
 - **Audio** — procedurally generated in the project (`Assets/DepthLab/Generated`).
 - **Unity packages** — URP, XR Interaction Toolkit (including the XR Device Simulator sample), Input System, TextMeshPro.

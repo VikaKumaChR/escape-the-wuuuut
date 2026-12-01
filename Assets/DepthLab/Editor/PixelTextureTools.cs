@@ -13,16 +13,19 @@ using UnityEngine.SceneManagement;
 namespace DepthLab.Editor
 {
     /// <summary>
-    /// DEPTHLAB/Pixel Textures: one-click Minecraft-style pixel textures for the white-box scene. Opaque URP Lit and
-    /// Simple Lit materials get "... Pixel" variants (16x16 point-filtered, uncompressed pattern, low smoothness) and
-    /// built-in cubes get box-UV meshes at one tile per metre, so every surface carries the same texel density as a
-    /// texture-gradient depth cue. The flat/pixel pairs live on a PixelTextureSwitch in each scene, which applies the
-    /// participant's texture condition at runtime.
+    /// DEPTHLAB/Pixel Textures: one-click Minecraft pixel textures for the white-box scene. The project's own resource
+    /// pack (Texture/minecraft beside Assets) is imported into Assets/DepthLab/Minecraft and used by default; a
+    /// procedural 16x16 pattern only fills in for a block the pack lacks. Opaque URP Lit and Simple Lit materials get
+    /// "... Pixel" variants (point-filtered, uncompressed, low smoothness) and built-in cubes get box-UV meshes at one
+    /// tile per metre, so every surface carries the same texel density as a texture-gradient depth cue. The flat/pixel
+    /// pairs live on a PixelTextureSwitch in each scene, which applies the participant's texture condition at runtime.
     /// </summary>
     public static class PixelTextureTools
     {
         public const string SwitchName = "Pixel Texture Switch";
-        public const string PackFolder = "Assets/DepthLab/LocalOnly/MinecraftPack";
+        public const string PackFolder = "Assets/DepthLab/Minecraft";
+        /// <summary>The project's own Minecraft resource pack beside Assets; imported automatically when present.</summary>
+        public const string ProjectPackFolder = "Texture/minecraft";
         private const string MenuRoot = "DEPTHLAB/Pixel Textures/";
         private const string GenerateMenu = MenuRoot + "Generate And Apply (Open Scenes)";
         private const string RevertMenu = MenuRoot + "Revert To Flat (Open Scenes)";
@@ -128,6 +131,7 @@ namespace DepthLab.Editor
         public static int GenerateAndApply()
         {
             RequireEditMode();
+            ImportProjectPack();
             var pass = new Pass();
             foreach (Pattern pattern in Patterns) pass.textures[pattern] = PatternTexture(pattern, pass);
             EnsureFolder(MaterialFolder);
@@ -211,6 +215,19 @@ namespace DepthLab.Editor
             }
             Debug.Log("Pixel textures reverted to flat on " + changed + " renderers (box-UV meshes kept).");
             return changed;
+        }
+
+        /// <summary>
+        /// Imports the project's own pack (Texture/minecraft next to Assets) when it exists, so Generate And Apply
+        /// uses those Minecraft textures by default. Copies stay in the git-ignored LocalOnly folder.
+        /// </summary>
+        public static int ImportProjectPack()
+        {
+            RequireEditMode();
+            string root = Path.Combine(Directory.GetParent(Application.dataPath).FullName, ProjectPackFolder);
+            if (!Directory.Exists(root)) return 0;
+            string folder = PackBlocksFolder(root);
+            return File.Exists(Path.Combine(folder, "stone.png")) ? ImportMinecraftPack(folder) : 0;
         }
 
         /// <summary>

@@ -8,18 +8,19 @@ The **Absurd Annex** is a bonus area that opens after Lab 04. It mixes three del
 - **Cast and reel** (in the style of *How to Fish*): you hook a prop from afar. Each metre of line pulls it closer and shrinks it so it keeps the same visual angle.
 - **An impossible room**: a room is swapped behind your back while you walk a U-shaped corridor around it.
 
-Everything is built from primitives and procedural audio: no imported models, no custom shaders and no render-pipeline changes. The same code runs on desktop (mouse) and Meta Quest (controllers).
+The annex is built from primitives, procedural audio, the Minecraft block textures of the project's `Texture/minecraft` pack and the models of the project's `Models` folder (see [Reference models](#-reference-models)). It uses no custom shaders and no render-pipeline changes. The same code runs on desktop (mouse) and Meta Quest (controllers).
 
 ## ▶️ Set up (once, in the editor)
 
 1. Open **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`**.
-2. Run **DEPTHLAB ▸ Absurd Annex ▸ Build Or Rebuild**. This does three things:
-   - creates **`Absurd Annex`** at x = 60 (inactive until entered);
+2. Run **DEPTHLAB ▸ Absurd Annex ▸ Build Or Rebuild**. This does four things:
+   - builds the reference models into meshes, materials and prefabs (`Assets/DepthLab/Generated/ReferenceModels`);
+   - creates **`Absurd Annex`** at x = 60 (inactive until entered), with the models placed;
    - creates **`Absurd Annex Portal`** to the left of the hub menu;
-   - runs the pixel-texture pass.
+   - runs the pixel-texture pass. When `Texture/minecraft` exists beside `Assets`, the pass first refreshes the copies in `Assets/DepthLab/Minecraft` from it.
 
    Re-running replaces only those two objects. Existing hierarchy names are never changed.
-3. *(Optional)* Run **DEPTHLAB ▸ Pixel Textures ▸ Import Minecraft Pack Into LocalOnly…** and pick your resource pack's `textures/blocks` folder, then run **Generate And Apply** again. The imported copies stay in `Assets/DepthLab/LocalOnly/`, which git ignores, so third-party textures are never committed. Use the pack for local previews only: before committing, delete `Assets/DepthLab/LocalOnly/` and run **Generate And Apply** again, so the committed materials point at the procedural textures.
+3. *(Optional)* To try another resource pack, run **DEPTHLAB ▸ Pixel Textures ▸ Import Minecraft Pack Into LocalOnly…** and pick its `textures/blocks` folder, then run **Generate And Apply** again. Despite the old menu label, the copies now go to `Assets/DepthLab/Minecraft`. Build Or Rebuild re-imports `Texture/minecraft` when that folder exists, which replaces them again.
 4. Run **DEPTHLAB ▸ Localization ▸ Apply Chinese In Place**. This bakes the new Chinese glyphs into the static atlas so Quest does not rasterise them mid-game.
 5. Save the scene.
 
@@ -28,8 +29,9 @@ Everything is built from primitives and procedural audio: no imported models, no
 | DEPTHLAB ▸ Absurd Annex ▸ Build Or Rebuild | Generate or regenerate the annex, Nova tutor and hub portal |
 | DEPTHLAB ▸ Absurd Annex ▸ Remove | Delete the annex and portal (undoable) |
 | DEPTHLAB ▸ Absurd Annex ▸ Open Telemetry Folder | Reveal the CSV folder on this PC |
-| DEPTHLAB ▸ Pixel Textures ▸ Generate And Apply (Open Scenes) | Make 16×16 textures, pixel materials and box-UV meshes, and apply them |
+| DEPTHLAB ▸ Pixel Textures ▸ Generate And Apply (Open Scenes) | Make the pixel materials and box-UV meshes from the Minecraft blocks, and apply them |
 | DEPTHLAB ▸ Pixel Textures ▸ Revert To Flat (Open Scenes) | Put the original materials back |
+| DEPTHLAB ▸ Reference Models ▸ Build Prefabs | Turn every converted model into a mesh, materials and a prefab |
 
 ## 🎮 Controls
 
@@ -71,17 +73,43 @@ Both tones carry the same instructions; only the framing changes. Neither tone e
 
 ## 🧱 Pixel textures
 
-- The textures are procedural, grayscale 16×16 patterns (stone, planks, bricks, tiles, metal, water, gold, wool), so each material's base colour tints them.
+- By default the textures are the Minecraft blocks in `Assets/DepthLab/Minecraft`, copied from the project's `Texture/minecraft` pack: stone, oak planks, brick, stone brick (floors), iron block (metal), still water, gold block and white wool. Each is the block's first animation frame, point-sampled to at most 32 px. A procedural grayscale 16×16 pattern stands in for any block that is missing.
 - Import settings: **Point (no filter)**, **no compression**, Repeat wrap. **Mipmaps stay on** on purpose; without them, Point-filtered texels shimmer badly in a moving headset.
 - Pixel variants are made only from opaque URP Lit and Simple Lit materials, with low smoothness. These are left alone:
-  - materials named `NoPixel`;
+  - materials named `NoPixel` (this includes the reference models' own materials);
   - materials named `Sample`, `Reflector` or `Mirror` (Lab 04 uses their smoothness as the task cue);
   - alpha-clipped materials, Nova's materials, and unlit or transparent effects.
 - Cubes get shared **box-UV meshes at 1 tile per metre**, so the floors give a clean **texture gradient** (a classic depth cue).
-- The pixel and flat conditions are **mean-luminance matched**. Each pixel variant's tint is divided by its pattern's mean grey, so the two conditions differ in texture, not brightness.
-- Very dark lab materials (luminance < 0.18) are first lifted to 0.18 so the pattern stays visible. Every annex material is brighter than that, so the experiment's surfaces are unaffected.
+- ⚠️ **Brightness is not matched with the Minecraft blocks.** A block keeps its own colours; the flat material's colour tints it at only 35 % strength. Most blocks are dark (mean luminance about 0.2–0.4; wool about 0.72), so in the pixel condition surfaces are darker as well as textured. Treat brightness as a confound of the texture factor, or report it as a limitation. The annex raises its flat ambient light to (0.42, 0.44, 0.48) in both conditions so the dark blocks stay readable.
+- Only the procedural fallback patterns are **mean-luminance matched**: their tint is divided by the pattern's mean grey, and very dark materials (luminance < 0.18) are first lifted to 0.18.
 - The duck stimuli are `NoPixel`. Otherwise their own texel density would reveal their true size and confound the size-constancy task.
 - `PixelTextureSwitch` swaps flat and pixel materials at startup and from the console, so the **pixel/flat condition** is one toggle.
+
+## 🤖 Reference models
+
+The annex uses the project's own models from the `Models` folder (Paradox `.mesh` files with `.dds` textures). `Tools/pdx_to_unity.py` (Python 3 with numpy and Pillow) converts them once into `Assets/DepthLab/ReferenceModels`:
+
+- `Meshes/*.bytes`: positions, normals, UVs and indices, already in Unity space and facing +Z;
+- `Textures/*.png`: RGB, at most 1024 px.
+
+Build Or Rebuild (or **Reference Models ▸ Build Prefabs**) turns them into meshes, URP Lit materials and prefabs in `Assets/DepthLab/Generated/ReferenceModels`. Drag a prefab into any scene to use the models the annex does not place (Scorpion, Challenger 2 desert, the RGC-80 colour variants). Animations (`.anim`) are not converted, so the models stand in their bind pose.
+
+| Where | Model | Size | Role |
+|---|---|---|---|
+| Lobby, beside the hall door | AGL militia infantry | 1.8 m | Guard, and the only familiar-size cue (a human) in the annex |
+| Rod rack | AK-12 | 0.94 m | Decor, no collider, so clicks still reach the rack |
+| Fishing rod | EFS beam saber hilt | 0.3 m | The rod's grip |
+| Hall entrance, west | RX-78-2 | 0.6 m figure on a pedestal | **Grabbable** (`gundam_figure`, 1.5 kg): forced perspective can grow it to about 4.8 m |
+| Hall, west | Challenger 2 | 7.6 m long | Decor |
+| Hall, west | RX-78-2 | 5 m statue | Decor. Same mesh as the figure, so shape stays constant while size does not |
+| Hall, east | RX-78 NT-1, shield, gatling | 5 m | Decor |
+| Hall, east | RGC-80 (GM Cannon), NT-1 beam rifle | 5 m, 3 m | Decor |
+
+- Every decor model except the AK-12 and the grip has a box collider. All of them stay clear of the rack, socket, doors, pond, key ledge and the central sight line to the key.
+- **Texture condition:** each model material (`<texture> NoPixel`) has an untextured twin (`<texture> Flat NoPixel`) in the texture's surface-weighted mean colour. Both are registered on `PixelTextureSwitch`, so the **flat** condition strips the models' textures too.
+- In the editor, **Revert To Flat** also switches the models to their flat twins, and **Generate And Apply** does not switch them back. Run **Build Or Rebuild** to restore them. At runtime the texture switch always applies the current condition, so participants are unaffected.
+- **Telemetry:** grabbing the figure logs `grab` and `release` with target `gundam_figure`. The figure sits in the hall, which opens only after the plate, so it cannot change plate-stage results.
+- **Budget:** the placed models add about 79k triangles and 12 draw calls. The guard (20k) and the tank (19k) are the heaviest; disable `Militia Guard` or `Challenger 2 Tank` first if a Quest frame runs long.
 
 ## 📈 Telemetry
 
@@ -140,3 +168,4 @@ The file holds two kinds of row: **pose** rows every 100 ms, and an **event** ro
 - Audio is eight procedural clips on four pooled voices.
 - The CSV writer reuses one `StringBuilder` and a 64 KB buffer.
 - The camera is never moved by the game except when entering or restarting. Nova follows lazily beside you. The swap happens only out of view.
+- The reference models are static meshes with box colliders: about 79k triangles and 12 draw calls in total (see [Reference models](#-reference-models)).

@@ -20,6 +20,8 @@ namespace DepthLab.Absurd
         public const float LookBackSeconds = 6f;
 
         public DepthLabApp app;
+        [Tooltip("Flat ambient while the annex runs (the dark Minecraft pack needs fill light); restored on exit.")]
+        public Color ambientLight = new Color(.42f, .44f, .48f);
         public AbsurdInteraction interaction;
         public NovaAbsurdTutor tutor;
         public AbsurdDoor hallDoor;
@@ -33,6 +35,8 @@ namespace DepthLab.Absurd
         private readonly List<IAbsurdResettable> resettables = new List<IAbsurdResettable>(32);
         private readonly List<IAbsurdFreezable> freezables = new List<IAbsurdFreezable>(16);
         private AbsurdSfx sfx;
+        private Color savedAmbient;
+        private bool ambientSaved;
         private bool hallEntered, roomAEntered, roomBEntered, crateCued, lookBackSent;
         private float p2Seconds, doneTimer;
 
@@ -103,6 +107,7 @@ namespace DepthLab.Absurd
             Telemetry.End();
             ResetAll();
             ResetStage();
+            SetAmbient(false);
             gameObject.SetActive(false);
         }
 
@@ -241,6 +246,7 @@ namespace DepthLab.Absurd
         {
             ResetAll();
             ResetStage();
+            SetAmbient(true);
             Telemetry.PixelTextures = AbsurdConditions.PixelTextures;
             Telemetry.AbsurdTone = AbsurdConditions.AbsurdTone;
             Telemetry.IsXR = DepthLabInput.IsXRActive;
@@ -349,6 +355,22 @@ namespace DepthLab.Absurd
         private void OnDisable()
         {
             Telemetry.End();
+            SetAmbient(false);
+        }
+
+        private void SetAmbient(bool annex)
+        {
+            if (annex)
+            {
+                if (!ambientSaved) savedAmbient = RenderSettings.ambientLight;
+                ambientSaved = true;
+                RenderSettings.ambientLight = ambientLight;
+            }
+            else if (ambientSaved)
+            {
+                RenderSettings.ambientLight = savedAmbient;
+                ambientSaved = false;
+            }
         }
     }
 }

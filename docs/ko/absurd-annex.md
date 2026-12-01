@@ -8,18 +8,19 @@
 - **던지고 감기**(*How to Fish* 스타일): 멀리 있는 물체를 낚습니다. 줄을 1m 감을 때마다 물체가 가까워지면서 같은 시각을 유지하도록 줄어듭니다.
 - **불가능한 방**: 방을 둘러싼 U자 복도를 걷는 동안, 등 뒤에서 방이 바뀝니다.
 
-모든 것은 프리미티브와 절차적 오디오로 만들었습니다. 외부 모델, 커스텀 셰이더, 렌더 파이프라인 수정은 쓰지 않았습니다. 같은 코드가 데스크톱(마우스)과 Meta Quest(컨트롤러)에서 동작합니다.
+별관은 프리미티브, 절차적 오디오, 프로젝트의 `Texture/minecraft` 팩에 있는 마인크래프트 블록 텍스처, 프로젝트의 `Models` 폴더에 있는 모델로 만들었습니다([참조 모델](#-참조-모델) 참고). 커스텀 셰이더와 렌더 파이프라인 수정은 쓰지 않았습니다. 같은 코드가 데스크톱(마우스)과 Meta Quest(컨트롤러)에서 동작합니다.
 
 ## ▶️ 설정(에디터에서 한 번)
 
 1. **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`**를 엽니다.
-2. **DEPTHLAB ▸ Absurd Annex ▸ Build Or Rebuild**를 실행합니다. 이 메뉴는 세 가지를 합니다.
-   - x = 60 위치에 **`Absurd Annex`**를 만듭니다(입장 전까지 비활성).
+2. **DEPTHLAB ▸ Absurd Annex ▸ Build Or Rebuild**를 실행합니다. 이 메뉴는 네 가지를 합니다.
+   - 참조 모델을 메시, 머티리얼, 프리팹으로 만듭니다(`Assets/DepthLab/Generated/ReferenceModels`).
+   - x = 60 위치에 **`Absurd Annex`**를 만들고 모델을 배치합니다(입장 전까지 비활성).
    - 로비 메뉴 왼쪽에 **`Absurd Annex Portal`**을 만듭니다.
-   - 픽셀 텍스처 패스를 실행합니다.
+   - 픽셀 텍스처 패스를 실행합니다. `Assets` 옆에 `Texture/minecraft`가 있으면, 먼저 그 폴더에서 `Assets/DepthLab/Minecraft`의 복사본을 갱신합니다.
 
    다시 실행하면 이 두 오브젝트만 교체하며, 기존 하이어라키 이름은 바꾸지 않습니다.
-3. *(선택)* **DEPTHLAB ▸ Pixel Textures ▸ Import Minecraft Pack Into LocalOnly…**로 리소스 팩의 `textures/blocks` 폴더를 고른 뒤 **Generate And Apply**를 다시 실행합니다. 복사본은 git이 무시하는 `Assets/DepthLab/LocalOnly/`에만 저장되므로 제3자 텍스처가 커밋되지 않습니다. 팩은 로컬 미리보기용으로만 쓰세요. 커밋하기 전에는 `Assets/DepthLab/LocalOnly/`를 지우고 **Generate And Apply**를 다시 실행해, 커밋되는 머티리얼이 절차적 텍스처를 가리키게 합니다.
+3. *(선택)* 다른 리소스 팩을 써 보려면 **DEPTHLAB ▸ Pixel Textures ▸ Import Minecraft Pack Into LocalOnly…**로 그 팩의 `textures/blocks` 폴더를 고른 뒤 **Generate And Apply**를 다시 실행합니다. 메뉴 이름은 예전 그대로지만, 복사본은 이제 `Assets/DepthLab/Minecraft`에 저장됩니다. `Texture/minecraft` 폴더가 있으면 Build Or Rebuild가 그 팩을 다시 가져오므로 복사본이 다시 바뀝니다.
 4. **DEPTHLAB ▸ Localization ▸ Apply Chinese In Place**를 실행합니다. 새 중국어 글리프를 정적 아틀라스에 미리 구워 두어, Quest가 게임 도중에 글리프를 래스터화하지 않게 합니다.
 5. 씬을 저장합니다.
 
@@ -28,8 +29,9 @@
 | DEPTHLAB ▸ Absurd Annex ▸ Build Or Rebuild | 별관, 노바 안내원, 로비 포털을 생성하거나 다시 생성 |
 | DEPTHLAB ▸ Absurd Annex ▸ Remove | 별관과 포털 삭제(실행 취소 가능) |
 | DEPTHLAB ▸ Absurd Annex ▸ Open Telemetry Folder | 이 PC의 CSV 폴더 열기 |
-| DEPTHLAB ▸ Pixel Textures ▸ Generate And Apply (Open Scenes) | 16×16 텍스처, 픽셀 머티리얼, 박스 UV 메시를 만들어 적용 |
+| DEPTHLAB ▸ Pixel Textures ▸ Generate And Apply (Open Scenes) | 마인크래프트 블록으로 픽셀 머티리얼과 박스 UV 메시를 만들어 적용 |
 | DEPTHLAB ▸ Pixel Textures ▸ Revert To Flat (Open Scenes) | 원래 머티리얼로 되돌리기 |
+| DEPTHLAB ▸ Reference Models ▸ Build Prefabs | 변환된 모든 모델을 메시, 머티리얼, 프리팹으로 만들기 |
 
 ## 🎮 조작
 
@@ -71,17 +73,43 @@ DepthLab.exe -participant 7 -texture off -tone neutral -absurd-unlock
 
 ## 🧱 픽셀 텍스처
 
-- 텍스처는 절차적으로 만든 그레이스케일 16×16 패턴입니다(돌, 판자, 벽돌, 타일, 금속, 물, 금, 양모). 따라서 각 머티리얼의 기본 색이 텍스처를 물들입니다.
+- 기본 텍스처는 프로젝트의 `Texture/minecraft` 팩에서 `Assets/DepthLab/Minecraft`로 복사한 마인크래프트 블록입니다. 돌, 참나무 판자, 벽돌, 석재 벽돌(바닥), 철 블록(금속), 고인 물, 금 블록, 흰색 양털을 씁니다. 각 블록은 애니메이션의 첫 프레임을 최대 32px로 포인트 샘플링한 것입니다. 없는 블록은 절차적 그레이스케일 16×16 패턴으로 대신합니다.
 - 임포트 설정은 **Point(no filter)**, **압축 없음**, Repeat 랩입니다. **밉맵은 일부러 켜 둡니다.** 밉맵이 없으면 Point 필터 텍셀이 움직이는 헤드셋에서 심하게 반짝입니다.
 - 픽셀 버전은 불투명 URP Lit/Simple Lit 머티리얼로만 만들고, 스무스니스를 낮게 설정합니다. 다음은 건드리지 않습니다.
-  - 이름에 `NoPixel`이 있는 머티리얼
+  - 이름에 `NoPixel`이 있는 머티리얼(참조 모델 자체의 머티리얼 포함)
   - 이름에 `Sample`, `Reflector`, `Mirror`가 있는 머티리얼(Lab 04는 이들의 스무스니스를 과제 단서로 씁니다)
   - 알파 클립 머티리얼, 노바의 머티리얼, 언릿·투명 이펙트
 - 큐브에는 **1m당 1타일**인 공유 박스 UV 메시를 써서, 바닥이 깔끔한 **결 기울기(texture gradient)** 깊이 단서를 만듭니다.
-- 픽셀 조건과 평면 조건은 **평균 휘도를 맞춥니다**. 각 픽셀 버전의 색조를 해당 패턴의 평균 회색값으로 나누므로, 두 조건은 밝기가 아니라 텍스처만 다릅니다.
-- 아주 어두운 실험실 머티리얼(휘도 < 0.18)은 패턴이 보이도록 먼저 0.18로 끌어올립니다. 별관 머티리얼은 모두 이보다 밝으므로 실험에 쓰이는 표면에는 영향이 없습니다.
+- ⚠️ **마인크래프트 블록은 밝기를 맞추지 않습니다.** 블록은 자기 색을 그대로 유지하고, 평면 머티리얼의 색은 35% 강도로만 색조를 더합니다. 대부분의 블록은 어둡습니다(평균 휘도 약 0.2–0.4, 양털은 약 0.72). 따라서 픽셀 조건의 표면은 텍스처가 있을 뿐 아니라 더 어둡습니다. 밝기를 텍스처 요인의 혼입 변수로 다루거나 한계로 보고하세요. 별관은 두 조건 모두에서 평면 환경광을 (0.42, 0.44, 0.48)로 올려, 어두운 블록도 잘 보이게 합니다.
+- **평균 휘도를 맞추는 것은 절차적 대체 패턴뿐입니다.** 색조를 패턴의 평균 회색값으로 나누고, 아주 어두운 머티리얼(휘도 < 0.18)은 먼저 0.18로 끌어올립니다.
 - 오리 자극은 `NoPixel`입니다. 그렇지 않으면 오리 자체의 텍셀 밀도가 실제 크기를 드러내어 크기 항등성 과제가 오염됩니다.
 - `PixelTextureSwitch`가 시작할 때와 콘솔에서 평면/픽셀 머티리얼을 교체하므로, **픽셀/평면 조건**은 토글 하나로 바뀝니다.
+
+## 🤖 참조 모델
+
+별관은 프로젝트의 `Models` 폴더에 있는 모델(Paradox `.mesh` 파일과 `.dds` 텍스처)을 씁니다. `Tools/pdx_to_unity.py`(Python 3, numpy, Pillow 필요)가 이를 한 번 `Assets/DepthLab/ReferenceModels`로 변환합니다.
+
+- `Meshes/*.bytes`: 위치, 법선, UV, 인덱스. 이미 Unity 좌표계이며 +Z를 바라봅니다.
+- `Textures/*.png`: RGB, 최대 1024px.
+
+Build Or Rebuild(또는 **Reference Models ▸ Build Prefabs**)가 이를 `Assets/DepthLab/Generated/ReferenceModels`의 메시, URP Lit 머티리얼, 프리팹으로 만듭니다. 별관에 배치하지 않은 모델(Scorpion, Challenger 2 사막형, RGC-80 색상 변형)은 프리팹을 씬에 끌어다 놓아 쓰면 됩니다. 애니메이션(`.anim`)은 변환하지 않으므로 모델은 기본 자세로 서 있습니다.
+
+| 위치 | 모델 | 크기 | 역할 |
+|---|---|---|---|
+| 로비, 홀 문 옆 | AGL 민병대 보병 | 1.8m | 경비원. 별관에서 유일한 친숙한 크기 단서(사람)입니다 |
+| 낚싯대 거치대 | AK-12 | 0.94m | 장식. 콜라이더가 없어 클릭이 거치대에 그대로 닿습니다 |
+| 낚싯대 | EFS 빔 사벨 손잡이 | 0.3m | 낚싯대 손잡이 |
+| 홀 입구 서쪽 | RX-78-2 | 받침대 위 0.6m 피규어 | **잡을 수 있음**(`gundam_figure`, 1.5kg). 강제 원근으로 약 4.8m까지 키울 수 있습니다 |
+| 홀 서쪽 | Challenger 2 | 길이 7.6m | 장식 |
+| 홀 서쪽 | RX-78-2 | 5m 동상 | 장식. 피규어와 같은 메시라서, 모양은 같고 크기만 다릅니다 |
+| 홀 동쪽 | RX-78 NT-1, 방패, 개틀링 | 5m | 장식 |
+| 홀 동쪽 | RGC-80(짐 캐논), NT-1 빔 라이플 | 5m, 3m | 장식 |
+
+- AK-12와 손잡이를 뺀 모든 장식 모델에는 박스 콜라이더가 있습니다. 모든 모델은 거치대, 슬롯, 문, 연못, 열쇠 단, 열쇠까지의 중앙 시선을 피해 배치했습니다.
+- **텍스처 조건:** 모델 머티리얼(`<texture> NoPixel`)마다 텍스처의 면적 가중 평균색으로 만든 텍스처 없는 쌍둥이(`<texture> Flat NoPixel`)가 있습니다. 둘 다 `PixelTextureSwitch`에 등록되므로, **평면** 조건에서는 모델의 텍스처도 사라집니다.
+- 에디터에서 **Revert To Flat**은 모델도 평면 쌍둥이로 바꾸지만, **Generate And Apply**는 다시 되돌리지 않습니다. **Build Or Rebuild**로 복원하세요. 실행 중에는 텍스처 스위치가 항상 현재 조건을 적용하므로 참가자에게는 영향이 없습니다.
+- **텔레메트리:** 피규어를 잡으면 대상 `gundam_figure`로 `grab`, `release`가 기록됩니다. 피규어는 압력판을 푼 뒤에야 열리는 홀에 있으므로, 압력판 단계 결과에는 영향을 주지 않습니다.
+- **예산:** 배치한 모델은 삼각형 약 7.9만 개, 드로우 콜 12개를 더합니다. 경비원(2만)과 탱크(1.9만)가 가장 무거우므로, Quest 프레임이 길어지면 `Militia Guard`나 `Challenger 2 Tank`부터 끄세요.
 
 ## 📈 텔레메트리
 
@@ -140,3 +168,4 @@ DepthLab.exe -participant 7 -texture off -tone neutral -absurd-unlock
 - 오디오는 절차적 클립 8개를 풀링된 보이스 4개로 재생합니다.
 - CSV 기록기는 `StringBuilder` 하나와 64KB 버퍼를 재사용합니다.
 - 입장과 재시작 외에는 게임이 카메라를 움직이지 않습니다. 노바는 옆에서 느긋하게 따라오고, 방 교체는 시야 밖에서만 일어납니다.
+- 참조 모델은 박스 콜라이더가 있는 정적 메시로, 모두 합쳐 삼각형 약 7.9만 개, 드로우 콜 12개입니다([참조 모델](#-참조-모델) 참고).

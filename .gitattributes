@@ -27,3 +27,4 @@
 *.ogg  binary
 *.fbx  binary
 *.exr  binary
+*.bytes binary
