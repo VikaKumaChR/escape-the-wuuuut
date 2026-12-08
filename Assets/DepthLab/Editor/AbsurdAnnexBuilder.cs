@@ -326,8 +326,9 @@ namespace DepthLab.Editor
             anchor.localRotation = Quaternion.Euler(0f, -90f, 0f);
             Label3D(rack, "Rack Sign", "钓竿架：点击装备", new Vector3(0f, 1.75f, 0f), Quaternion.identity, 2f, Cyan, font,
                 new Vector2(3f, .8f));
-            // Decor only (no collider): clicks still land on the rack table and equip the rod.
-            Model(rack, "AK-12 Display", "AK12", new Vector3(0f, 1f, -.21f),
+            // Decor only (no collider): clicks still land on the rack table and equip the rod. It floats 5 mm above
+            // the table top: its flat side lying exactly on the table z-fought with it.
+            Model(rack, "AK-12 Display", "AK12", new Vector3(0f, 1.005f, -.21f),
                 Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(0f, 0f, 90f), 2, .94f, false);
 
             Transform rodRoot = Group(anchor, "Fishing Rod");
@@ -453,8 +454,10 @@ namespace DepthLab.Editor
             Transform shell = Group(root, "Impossible Room");
             float height = AbsurdLayout.RoomWallHeight;
             Shell(shell, AbsurdLayout.Room, height, p);
-            WallZ(shell, "West Wall", -14f, 17.9f, 26.1f, height, p.wall);
-            WallZ(shell, "East Wall", -8f, 17.9f, 26.1f, height, p.wall);
+            // The side walls stop at the inner faces of the swap walls (z 18 and 26 ± Wall/2). Running them through
+            // the corners left their ends flush with the corridor walls, where they z-fought in 10 cm strips.
+            WallZ(shell, "West Wall", -14f, 18f + Wall * .5f, 26f - Wall * .5f, height, p.wall);
+            WallZ(shell, "East Wall", -8f, 18f + Wall * .5f, 26f - Wall * .5f, height, p.wall);
 
             Transform roomA = Group(shell, "Room A");
             WallX(roomA, "South Wall Door A", 18f, -14f, -8f, height, p.wall, -11f);
@@ -550,7 +553,8 @@ namespace DepthLab.Editor
         private static void BuildRailing(Transform roomA, Palette p)
         {
             Transform railing = Group(roomA, "Viewing Rail");
-            Box(railing, "Rail Bar", new Vector3(-11f, .95f, 19.2f), new Vector3(5.8f, .05f, .05f), p.metal, false);
+            // The bar is 1 cm deeper than the posts so their faces never meet where it caps them (no z-fighting).
+            Box(railing, "Rail Bar", new Vector3(-11f, .95f, 19.2f), new Vector3(5.8f, .05f, .06f), p.metal, false);
             foreach (float x in new[] { -13.6f, -11f, -8.4f })
                 Box(railing, "Rail Post", new Vector3(x, .475f, 19.2f), new Vector3(.05f, .95f, .05f), p.metal, false);
             // Blocks walking but sits on Ignore Raycast, so clicks and casts reach the ducks behind it.

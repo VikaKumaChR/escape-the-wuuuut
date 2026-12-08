@@ -32,6 +32,10 @@ The annex is built from primitives, procedural audio, the Minecraft block textur
 | DEPTHLAB ▸ Pixel Textures ▸ Generate And Apply (Open Scenes) | Make the pixel materials and box-UV meshes from the Minecraft blocks, and apply them |
 | DEPTHLAB ▸ Pixel Textures ▸ Revert To Flat (Open Scenes) | Put the original materials back |
 | DEPTHLAB ▸ Reference Models ▸ Build Prefabs | Turn every converted model into a mesh, materials and a prefab |
+| DEPTHLAB ▸ Diagnostics ▸ Report Z-Fighting (Open Scenes) | List faces of two objects that lie in one plane and overlap (they flicker), split into visible and hidden; writes `Logs/ZFightingReport.tsv` |
+| DEPTHLAB ▸ Diagnostics ▸ Fix Known Z-Fighting (Open Scenes) | Re-apply the fixes for the known cases (lab exit lintels, swap-room walls, rail, AK-12, prototype ribs); safe to run twice |
+
+After moving or resizing geometry, run **Report Z-Fighting**: the Console should say **0 visible z-fighting pairs**. Hidden pairs (wall bottoms on the floor, wall tops above eye height, faces outside the rooms) cannot be seen and are left alone.
 
 ## 🎮 Controls
 

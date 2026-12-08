@@ -111,8 +111,9 @@ namespace TwistedSpace.Editor
                     new Vector3(0.12f, height, 0.16f), structure, true, true);
                 Box("Right Rib " + i, ribs, new Vector3(halfWidth + shift, height * 0.5f, z),
                     new Vector3(0.12f, height, 0.16f), structure, true, true);
+                // 5 mm proud of the side ribs on every face it shares with them, so the joints do not z-fight.
                 Box("Overhead Rib " + i, ribs, new Vector3(shift, height, z),
-                    new Vector3(halfWidth * 2f + 0.12f, 0.12f, 0.16f), structure, true, true);
+                    new Vector3(halfWidth * 2f + 0.13f, 0.12f, 0.17f), structure, true, true);
                 Box("Rib Light " + i, ribs, new Vector3(-halfWidth + shift + 0.066f, 1.8f, z),
                     new Vector3(0.012f, 0.8f, 0.08f), trim, false, true);
             }
@@ -186,8 +187,9 @@ namespace TwistedSpace.Editor
                 Box("Exit Side Panel " + side, portal, new Vector3(side * 2.22f, 1.3f, 0.22f),
                     new Vector3(2.56f, 2.6f, 0.12f), structure, true, true);
             }
+            // 5 mm proud of the jambs' faces and ends, so the corners do not z-fight.
             Box("Portal Lintel", portal, new Vector3(0f, 2.65f, 0f),
-                new Vector3(1.92f, 0.18f, 0.3f), structure, true, true);
+                new Vector3(1.93f, 0.18f, 0.31f), structure, true, true);
             Box("Portal Header Light", portal, new Vector3(0f, 2.65f, -0.16f),
                 new Vector3(1.72f, 0.035f, 0.015f), trim, false, true);
             Box("Threshold Light", portal, new Vector3(0f, 0.012f, -0.2f),

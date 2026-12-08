@@ -32,6 +32,10 @@
 | DEPTHLAB ▸ Pixel Textures ▸ Generate And Apply (Open Scenes) | 마인크래프트 블록으로 픽셀 머티리얼과 박스 UV 메시를 만들어 적용 |
 | DEPTHLAB ▸ Pixel Textures ▸ Revert To Flat (Open Scenes) | 원래 머티리얼로 되돌리기 |
 | DEPTHLAB ▸ Reference Models ▸ Build Prefabs | 변환된 모든 모델을 메시, 머티리얼, 프리팹으로 만들기 |
+| DEPTHLAB ▸ Diagnostics ▸ Report Z-Fighting (Open Scenes) | 두 오브젝트의 면이 같은 평면에서 겹치는 곳(깜빡임)을 보이는 것과 숨은 것으로 나눠 나열하고 `Logs/ZFightingReport.tsv`에 저장 |
+| DEPTHLAB ▸ Diagnostics ▸ Fix Known Z-Fighting (Open Scenes) | 알려진 사례(실험실 출구 상인방, 교체 방 벽, 난간, AK-12, 프로토타입 늑골)의 수정을 다시 적용. 두 번 실행해도 안전 |
+
+지오메트리를 옮기거나 크기를 바꾼 뒤에는 **Report Z-Fighting**을 실행하세요. 콘솔에 **0 visible z-fighting pairs**가 나와야 합니다. 숨은 쌍(바닥에 닿은 벽 밑면, 눈높이보다 높은 벽 윗면, 방 바깥쪽 면)은 보이지 않으므로 그대로 둡니다.
 
 ## 🎮 조작
 

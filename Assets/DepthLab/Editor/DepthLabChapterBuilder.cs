@@ -446,8 +446,9 @@ namespace DepthLab.Editor
             Transform exit = Node("Puzzle gated exit", root, new Vector3(exitX, 0f, 6f));
             Primitive("Exit left jamb", PrimitiveType.Cube, exit, new Vector3(-.9f, 1.4f, 0f), new Vector3(.14f, 2.8f, .18f), p.panel);
             Primitive("Exit right jamb", PrimitiveType.Cube, exit, new Vector3(.9f, 1.4f, 0f), new Vector3(.14f, 2.8f, .18f), p.panel);
+            // The lintel stands 5 mm proud of the jambs' faces: at equal depth their overlapping corners z-fought.
             chapter.exitRenderer = Primitive("Exit readiness lintel", PrimitiveType.Cube, exit, new Vector3(0f, 2.82f, 0f),
-                new Vector3(1.95f, .12f, .18f), p.error).GetComponent<Renderer>();
+                new Vector3(1.95f, .12f, .19f), p.error).GetComponent<Renderer>();
             Primitive("Exit threshold", PrimitiveType.Cube, exit, new Vector3(0f, .02f, 0f), new Vector3(1.8f, .025f, .4f), p.panel);
             Transform exitUI = WorldCanvas("Exit use panel", exit, new Vector3(0f, 1.55f, -.14f),
                 new Vector2(700, 500), .002f, camera);
