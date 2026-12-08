@@ -44,7 +44,7 @@ gantt
 | T01 | `strings.csv` 한국어 열 원어민 검토 | 현지화 | P0 | 0 | 검토자 승인, 수정 사항 반영 |
 | T02 | 영어·한국어로 4개 실험실 모두 플레이, 넘치는 텍스트 캡처(*Capture UI Screenshots*가 메뉴 화면을 자동 캡처) | QA | P0 | 0 | Notion에 이슈 목록 등록 |
 | T03 | 역할, 회의 주기, 리뷰 방식 합의 | 팀 | P1 | 0 | Notion에 역할 기입 |
-| T04 | 프로젝트를 짧은 경로(예: `E:\VAMR\Midterm-VAMR`)로 옮기거나 Windows 긴 경로 지원 켜기 | 개발 환경 | P0 | 1 | `Editor.log`에 "Could not find a part of the path" 오류 없음 |
+| T04 | 프로젝트를 짧은 경로(예: `E:\VAMR\Final-VAMR`)로 옮기거나 Windows 긴 경로 지원 켜기 | 개발 환경 | P0 | 1 | `Editor.log`에 "Could not find a part of the path" 오류 없음 |
 | T05 | 예전 Unity Cloud 프로젝트 연결 해제(로그의 403) 또는 팀 조직에 연결 | 개발 환경 | P2 | 1 | 시작 시 Unity Connect 403 없음 |
 | T06 | **XR Plug-in Management + OpenXR** 설치, Meta Quest 프로필과 Android 타깃 추가 | VR | P0 | 1 | 헤드셋에서 씬 실행(Quest Link 또는 단독) |
 | T07 | 매핑 확인: 그립 = 잡기, 트리거 + 레이 = UI, 스틱 = 이동/회전, 메뉴 = 일시정지 | VR | P0 | 1 | VR로 4개 실험실 완료 |
