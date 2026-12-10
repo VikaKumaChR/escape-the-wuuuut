@@ -154,7 +154,7 @@ Unity's Android module (Android Build Support, OpenJDK 17, SDK/NDK r27c) was add
 | Controllers follow the aim pose | The rays point where the controller points, as in Meta's own menus, instead of along the grip |
 | Rays grab with Grip | Objects out of arm's reach can be picked up; trigger stays the UI click. An XR Interaction Group gives the hand's direct grab priority over its ray |
 
-For every platform: a **LANGUAGE** button under CONTINUE on the main menu (the headset has no <kbd>L</kbd>), VR stick movement and snap turn in the hub, and the fishing rod charges while the trigger is held (ticks and a growing buzz), with a swing adding power.
+For every platform: a **LANGUAGE** button under the four chapter cards on the main menu (the headset has no <kbd>L</kbd>), VR stick movement and snap turn in the hub, and the fishing rod charges while the trigger is held (ticks and a growing buzz), with a swing adding power.
 
 ## 🥽 Headset playtest checklist
 

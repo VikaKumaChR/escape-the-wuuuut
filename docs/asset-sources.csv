@@ -72,3 +72,6 @@ Texture/minecraft/textures/blocks/reeds.png,Assets/DepthLab/Minecraft/Final/reed
 Texture/minecraft/textures/blocks/cobblestone_mossy.png,Assets/DepthLab/Minecraft/Final/cobblestone_mossy.png,copied
 Texture/minecraft/textures/blocks/sand.png,Assets/DepthLab/Minecraft/Final/sand.png,copied
 Texture/minecraft/textures/misc/vignette.png,Assets/DepthLab/Minecraft/Final/vignette.png,copied
+Assets/DepthLab/Minecraft/Bricks.png; Tiles.png; Crate.png; Prismarine.png; Dirt.png; Obsidian.png; Gold.png,docs/images/hero.png; docs/images/chapters.png,composited by Tools/make_readme_art.py (nearest-neighbour scaling and darkening; no AI)
+Assets/DepthLab/Minecraft/Final/widgets.png; Final/ascii.png,docs/images/hero.png; docs/images/chapters.png,terminal frame / CRT strip / buttons / lamps and bitmap text by Tools/make_readme_art.py
+docs/images/final-round/36-hub-party.png; 41-duck-reveal.png; 10-hall-explosion.png,docs/images/hero.png,editor screenshots scaled and framed by Tools/make_readme_art.py
