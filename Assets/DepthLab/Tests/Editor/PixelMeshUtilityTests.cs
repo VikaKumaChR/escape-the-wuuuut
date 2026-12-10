@@ -106,5 +106,76 @@ namespace DepthLab.Tests
                 Assert.That(ab.x * ac.y - ab.y * ac.x, Is.LessThan(0f));
             }
         }
+    
+        [Test]
+        public void CreateWorldBoxMesh_TwoWallsInOneLineShareTheirBrickCourses()
+        {
+            // Two 1 m wide walls side by side (a jamb next to a wall): along the shared edge both faces must show
+            // the same UV, and v must equal world height on every side face.
+            Matrix4x4 left = Matrix4x4.TRS(new Vector3(60.5f, 1.5f, 7f), Quaternion.identity, new Vector3(1f, 3f, .2f));
+            Matrix4x4 right = Matrix4x4.TRS(new Vector3(61.5f, 1.5f, 7f), Quaternion.identity, new Vector3(1f, 3f, .2f));
+            Mesh a = PixelMeshUtility.CreateWorldBoxMesh(left, "a");
+            Mesh b = PixelMeshUtility.CreateWorldBoxMesh(right, "b");
+            try
+            {
+                Vector2 edgeA = UvAtWorld(a, left, new Vector3(61f, 3f, 6.9f), Vector3.back);
+                Vector2 edgeB = UvAtWorld(b, right, new Vector3(61f, 3f, 6.9f), Vector3.back);
+                Assert.That(edgeA.x, Is.EqualTo(edgeB.x).Within(1e-4f));
+                Assert.That(edgeA.y, Is.EqualTo(edgeB.y).Within(1e-4f));
+                Assert.That(edgeA.y, Is.EqualTo(3f).Within(1e-4f), "v is world height on side faces");
+            }
+            finally
+            {
+                Object.DestroyImmediate(a);
+                Object.DestroyImmediate(b);
+            }
+        }
+
+        [Test]
+        public void CreateWorldBoxMesh_KeepsOneTilePerMetreUnderScaleAndTopology()
+        {
+            Matrix4x4 m = Matrix4x4.TRS(new Vector3(3f, 0f, -2f), Quaternion.Euler(0f, 90f, 0f), new Vector3(4f, .5f, 2f));
+            Mesh box = PixelMeshUtility.CreateWorldBoxMesh(m, PixelMeshUtility.WorldMeshName(m));
+            try
+            {
+                Assert.That(box.vertexCount, Is.EqualTo(24));
+                Assert.That(box.triangles.Length, Is.EqualTo(36));
+                Assert.That(box.name, Does.StartWith(PixelMeshUtility.WorldPrefix));
+                Vector3[] v = box.vertices;
+                Vector2[] uv = box.uv;
+                for (int face = 0; face < 6; face++)
+                {
+                    int f = face * 4;
+                    // Corner 0 -> 3 runs along the face's right axis, 0 -> 1 along its up axis.
+                    float worldWidth = (m.MultiplyPoint3x4(v[f + 3]) - m.MultiplyPoint3x4(v[f])).magnitude;
+                    float worldHeight = (m.MultiplyPoint3x4(v[f + 1]) - m.MultiplyPoint3x4(v[f])).magnitude;
+                    Assert.That(Mathf.Abs(uv[f + 3].x - uv[f].x), Is.EqualTo(worldWidth).Within(1e-4f));
+                    Assert.That(Mathf.Abs(uv[f + 1].y - uv[f].y), Is.EqualTo(worldHeight).Within(1e-4f));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(box);
+            }
+        }
+
+        private static Vector2 UvAtWorld(Mesh box, Matrix4x4 m, Vector3 world, Vector3 faceNormal)
+        {
+            Vector3[] v = box.vertices;
+            Vector3[] n = box.normals;
+            Vector2[] uv = box.uv;
+            float best = float.MaxValue;
+            Vector2 found = default;
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (Vector3.Dot(m.MultiplyVector(n[i]).normalized, faceNormal) < .99f) continue;
+                float d = (m.MultiplyPoint3x4(v[i]) - world).sqrMagnitude;
+                if (d >= best) continue;
+                best = d;
+                found = uv[i];
+            }
+            Assert.That(best, Is.LessThan(.05f), "no vertex at " + world);
+            return found;
+        }
     }
 }

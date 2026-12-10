@@ -19,7 +19,7 @@
 짧은 실험실 네 곳을 차례로 지나가며, 뇌가 깊이를 판단할 때 쓰는 단서를 직접 손으로 푸는 퍼즐로 체험하고, 그 단서가 어떻게 속을 수 있는지도 확인합니다.
 
 > [!NOTE]
-> 현재 빌드는 **데스크톱 미리보기**입니다(Unity 에디터에서 키보드 + 마우스). VR 상호작용은 구현되어 있지만 아직 XR 로더를 설치해야 하며, [로드맵](#roadmap)의 첫 번째 작업입니다.
+> 게임은 **데스크톱 미리보기**(Unity 에디터에서 키보드 + 마우스)로 실행되며, 2026-12-10부터 **Meta Quest 3용 APK**(OpenXR, Android)로도 빌드됩니다. 같은 날 Quest 3에서 처음 플레이했으며, APK는 각 [GitHub 릴리스](https://github.com/VikaKumaChR/escape-the-wuuuut/releases)에 첨부됩니다.
 
 ## ✨ 주요 특징
 
@@ -88,19 +88,20 @@ Unity에서 *Tools › Distorted Space › Localization › Capture UI Screensho
    git clone https://github.com/VikaKumaChR/escape-the-wuuuut.git
    ```
 3. Unity Hub › **Add › Add project from disk**로 폴더를 엽니다. 첫 임포트에는 몇 분이 걸립니다.
-4. **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`**를 열고 **▶ Play**를 누른 뒤 **Game** 뷰 안을 클릭합니다.
+4. Unity가 **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`**를 자동으로 엽니다(빈 *Untitled* 씬이 보이면 Project 창에서 이 씬을 더블클릭하세요). **▶ Play**를 누른 뒤 **Game** 뷰 안을 클릭합니다.
 5. <kbd>L</kbd>을 누르면 **English → 한국어 → 中文** 순으로 바뀝니다.
 
 ## 🎮 조작법
 
-| 동작 | 데스크톱 미리보기 | VR(XR 설정 후) |
+| 동작 | 데스크톱 미리보기 | Meta Quest 3 |
 |---|---|---|
 | 둘러보기 | <kbd>마우스 오른쪽</kbd> 유지 + 마우스 이동 | 머리 돌리기 |
-| 이동 / 회전 | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Q</kbd><kbd>E</kbd> | 왼쪽 / 오른쪽 썸스틱 |
+| 이동 / 회전(허브 포함) | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Q</kbd><kbd>E</kbd> | 왼쪽 스틱 / 오른쪽 스틱(30° 스냅) |
 | 버튼 누르기 | <kbd>마우스 왼쪽</kbd> 클릭 | 레이 + 트리거 |
-| 잡기·옮기기·놓기 | 컬러 물체 위에서 <kbd>마우스 왼쪽</kbd> 유지 · 휠 = 거리 | 그립 |
+| 잡기·옮기기·놓기 | 컬러 물체 위에서 <kbd>마우스 왼쪽</kbd> 유지 · 휠 = 거리 | 레이로 가리키거나 손으로 닿은 채 그립 유지 |
+| 낚싯대 | <kbd>마우스 왼쪽</kbd>을 눌러 충전, 놓으면 던지기 · 휠 / <kbd>Space</kbd> 감기 · <kbd>F</kbd> 내려놓기 | 트리거를 눌러 충전(진동이 점점 강해짐), 놓으면 던지기, 휘두르면 더 멀리 · 손목 비틀기 또는 A/X 유지로 감기 · B/Y 내려놓기 |
 | 일시정지 | <kbd>Esc</kbd> | 왼쪽 메뉴 버튼 |
-| 끼임 해제 / 언어 | <kbd>R</kbd> / <kbd>L</kbd> | — |
+| 끼임 해제 / 언어 | <kbd>R</kbd> / <kbd>L</kbd> 또는 메인 메뉴의 **LANGUAGE** | — / 메인 메뉴의 **LANGUAGE** |
 
 ## 🧭 게임 흐름
 
@@ -160,16 +161,16 @@ docs/                 2개 언어 문서(en/, ko/), 용어집, 이미지
 ## 🌐 언어
 
 메뉴, HUD, 튜토리얼, 챕터 목표, 힌트, 노바의 대사까지 플레이어에게 보이는 모든 문자열을 **영어, 한국어, 중국어**로 제공합니다.
-중국어가 원문(키)으로 유지되므로 씬은 하나도 바꿀 필요가 없었습니다. 한국어는 프로젝트에 포함된 Noto Sans CJK 폰트로 만든 동적 대체 폰트로 표시됩니다.
+중국어가 원문(키)으로 유지되므로 씬은 하나도 바꿀 필요가 없었습니다. 한국어는 **바탕(Batang)** 체로 표시됩니다. 실행 시 Windows에 설치된 폰트에서 읽어 오며(이 저장소에는 없음), 바탕체가 없으면 프로젝트에 포함된 Noto Sans CJK로 표시됩니다.
 동작 방식과 번역 수정 방법: **[현지화 가이드](docs/ko/localization.md)**.
 
 ## ⚠️ 알려진 문제
 
-- **XR 로더 없음** — OpenXR / XR Management가 설치되어 있지 않아 데스크톱 미리보기로만 실행됩니다.
+- **Quest 빌드** — OpenXR(Meta Quest 지원, Touch 컨트롤러 프로필)은 Android에만 설정되어 있고, 데스크톱 미리보기에는 XR 로더가 없습니다. 헤드 트래킹, 레이, 메뉴는 Quest 3에서 확인했고, 전체 테스트 체크리스트와 72 fps는 아직 남아 있습니다. adb가 헤드셋을 인식하지 못하면 APK를 헤드셋의 Download 폴더에 복사한 뒤 파일 관리자로 설치하세요([Quest 섹션](docs/ko/final-round.md#-meta-quest-3-빌드와-설치) 참고).
 - **Windows 경로 길이** — 프로젝트 폴더가 너무 깊으면 일부 에디터 창(Input Actions 편집기, Render Pipeline Converter)이 오류를 냅니다. 짧은 경로를 사용하세요.
 - **기존 테스트 실패** — EditMode 172/195, PlayMode 19/61 통과. 실패한 테스트는 모두 처음 가져온 원본에서도 똑같이 실패합니다(현지화 전후로 두 테스트 묶음을 모두 실행해 확인). [개발 계획](docs/ko/dev-plan.md)의 T12, T19를 참고하세요.
 - **Unity Cloud 연결** — 프로젝트가 아직 원작자의 Unity Cloud 프로젝트에 연결되어 있어 시작할 때 무해한 403 오류가 기록됩니다.
-- VR 이동 중 **편의용 비네트**가 아직 없습니다.
+- VR에서 스틱으로 이동할 때 **편의용 비네트**(팩의 `misc/vignette`)가 시야 가장자리를 어둡게 합니다. 설정에서 끄는 토글은 아직 없습니다.
 - Hierarchy의 오브젝트 이름은 스크립트가 이름으로 찾기 때문에 일부러 중국어로 두었습니다. [용어집](docs/glossary.md)을 참고하세요.
 
 <a id="roadmap"></a>
@@ -194,6 +195,7 @@ docs/                 2개 언어 문서(en/, ko/), 용어집, 이미지
 | 개발 계획 | [dev-plan.md](docs/en/dev-plan.md) | [dev-plan.md](docs/ko/dev-plan.md) |
 | 현지화 | [localization.md](docs/en/localization.md) | [localization.md](docs/ko/localization.md) |
 | 황당 별관(픽셀 텍스처, 퍼즐, 텔레메트리) | [absurd-annex.md](docs/en/absurd-annex.md) | [absurd-annex.md](docs/ko/absurd-annex.md) |
+| 최종 라운드(에셋 규칙, UI 스타일, 사운드 대응표, 헤드셋 체크리스트) | [final-round.md](docs/en/final-round.md) | [final-round.md](docs/ko/final-round.md) |
 | Twisted Space 설정(프로토타입) | [twisted-space-setup.md](docs/en/twisted-space-setup.md) | [twisted-space-setup.md](docs/ko/twisted-space-setup.md) |
 | Twisted Space 데모 가이드(프로토타입) | [twisted-space-demo-guide.md](docs/en/twisted-space-demo-guide.md) | [twisted-space-demo-guide.md](docs/ko/twisted-space-demo-guide.md) |
 | 용어집(中文 · EN · 한국어) | [glossary.md](docs/glossary.md) | |
@@ -203,6 +205,7 @@ docs/                 2개 언어 문서(en/, ko/), 용어집, 이미지
 - **아트** — PNG 텍스처, 아이콘, 오프닝 키 아트는 이 프로젝트를 위해 절차적으로 제작했습니다([크레딧](Assets/TwistedSpace/Demo/Art/CREDITS.txt)).
 - **황당 별관 아트** — 마인크래프트 블록 텍스처는 프로젝트의 `Texture/minecraft` 팩에서(`Assets/DepthLab/Minecraft`로 복사), 모빌슈트·탱크·병사·무기 모델은 프로젝트의 `Models` 폴더에서 가져왔습니다(`Tools/pdx_to_unity.py`로 `Assets/DepthLab/ReferenceModels`에 변환).
 - **폰트** — Noto Sans CJK SC Medium, © Google / Adobe, [SIL Open Font License 1.1](Assets/TwistedSpace/Demo/Fonts/OFL.txt).
+- **한국어 폰트** — Windows 시스템 폰트인 바탕(Batang). 실행 시 설치된 폰트에서 읽어 오며 이 저장소에는 포함되어 있지 않습니다.
 - **오디오** — 프로젝트 안에서 절차적으로 생성(`Assets/DepthLab/Generated`).
 - **Unity 패키지** — URP, XR Interaction Toolkit(XR Device Simulator 샘플 포함), Input System, TextMeshPro.
 - **팀** — 역할과 회의록은 팀 Notion 워크스페이스에서 관리합니다.

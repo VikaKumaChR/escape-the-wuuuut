@@ -17,7 +17,7 @@ flowchart LR
     end
     CSV[("strings.csv<br/>zh · en · ko")]
     LOC["Loc<br/>T() / F()"]
-    APP["LocalizedTextApplier<br/>re-localizes baked labels<br/>adds Noto Sans fallback<br/>L key = cycle language"]
+    APP["LocalizedTextApplier<br/>re-localizes baked labels<br/>Korean in Batang, Noto Sans fallback<br/>L key = cycle language"]
     UI["TextMeshPro & uGUI text<br/>in the chosen language"]
     CSV --> LOC
     B --> LOC --> UI
@@ -27,7 +27,7 @@ flowchart LR
 
 1. **The Chinese text is the key.** Code calls `Loc.T("出口未解锁")` and gets `EXIT LOCKED`, `출구 잠김` or `出口未解锁`. Strings with numbers use a format key: `Loc.F("进度  {0}/{1}", progress, goal)`.
 2. **Labels baked into scenes and prefabs** keep their Chinese text on disk. At runtime, `LocalizedTextApplier` (created automatically, no scene wiring) finds every TextMeshPro and uGUI text and swaps in the current language, on scene load, when the language changes, and twice a second for newly shown UI.
-3. **Korean glyphs:** the baked SDF atlases only contain the characters of the original UI. The applier builds a *dynamic* TextMeshPro fallback from the bundled **Noto Sans CJK** font (which covers all 11,172 Hangul syllables) and attaches it to the fonts in use, so Korean never renders as □ boxes.
+3. **Korean font and glyphs:** while Korean is selected, Korean text renders in **Batang** (바탕). The applier loads it at runtime from the fonts installed in Windows, so the font file is not in the repository (it is licensed with Windows), and puts it first in the fallback list of the fonts in use; switching to English or Chinese takes it out again. The baked SDF atlases only contain the characters of the original UI, so the applier also attaches a *dynamic* fallback built from the bundled **Noto Sans CJK** (all 11,172 Hangul syllables). It fills any other missing glyph and shows Korean on PCs without Batang, so text never renders as □ boxes. To use another installed font, change **Korean Font Family** on `DistortedSpaceLocalization.asset`.
 4. **Choosing the language:** first run → Korean on a Korean OS, Chinese on a Chinese OS, otherwise English. After that, the player's last choice is saved (`PlayerPrefs` key `DistortedSpace.Language`).
    - In game: press **L** (a small toast confirms the language).
    - In the editor: **Tools › Distorted Space › Language**.
@@ -66,8 +66,8 @@ Use them to spot clipped or overflowing text without playing through the game. F
 | Path | Purpose |
 |---|---|
 | `Assets/Localization/Runtime/Loc.cs` | Public API: `T`, `F`, `SetLanguage`, `Cycle`, `Current`, `LanguageChanged` |
-| `Assets/Localization/Runtime/LocalizedTextApplier.cs` | Scene-label re-localization, Noto Sans fallback, **L** key, language toast |
-| `Assets/Localization/Runtime/LocalizationSettings.cs` | ScriptableObject that points at the table and the fallback font |
+| `Assets/Localization/Runtime/LocalizedTextApplier.cs` | Scene-label re-localization, Batang for Korean, Noto Sans fallback, **L** key, language toast |
+| `Assets/Localization/Runtime/LocalizationSettings.cs` | ScriptableObject that points at the table, the fallback font and the Korean system font |
 | `Assets/Localization/Resources/DistortedSpaceLocalization.asset` | The settings instance (loaded with `Resources.Load`) |
 | `Assets/Localization/Data/strings.csv` | The string table |
 | `Assets/Localization/Editor/LocalizationMenu.cs` | *Tools › Distorted Space* menu |

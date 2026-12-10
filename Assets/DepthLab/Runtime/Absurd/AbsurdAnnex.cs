@@ -8,7 +8,8 @@ namespace DepthLab.Absurd
     /// <summary>
     /// The post-lab absurd annex, run as a free-roam DepthLab activity. Owns the session CSV and the stage machine:
     /// plate (forced perspective) → fishing → size socket → duck size judgement → impossible-room walk →
-    /// pointing (spatial updating) → change-blindness probe. Puzzles report back through the On* hooks.
+    /// pointing (spatial updating) → finale (fish the fuse tank, blow the breach) → escape. Puzzles report back
+    /// through the On* hooks. Instructions appear on fixed wall terminals (AbsurdSignage), never on the head.
     /// </summary>
     [DefaultExecutionOrder(-40)]
     [DisallowMultipleComponent]
@@ -31,6 +32,12 @@ namespace DepthLab.Absurd
         public ImpossibleRoom room;
         public PointingTask pointing;
         public ProbeQuestion probe;
+        [Tooltip("Wall terminals for the instructions; when set, the old following tutor is not used.")]
+        public AbsurdSignage signage;
+        public AbsurdFinale finale;
+        public AbsurdRifle rifle;
+        [Tooltip("Rod rack in the quiz room: the rod is put there when the finale starts (PROB19).")]
+        public Transform finaleRodRack;
 
         private readonly List<IAbsurdResettable> resettables = new List<IAbsurdResettable>(32);
         private readonly List<IAbsurdFreezable> freezables = new List<IAbsurdFreezable>(16);
@@ -94,7 +101,7 @@ namespace DepthLab.Absurd
             ResetStage();
             DepthLabApp owner = App;
             if (owner != null) owner.TeleportTo(transform.TransformPoint(AbsurdLayout.Spawn));
-            if (tutor != null) tutor.Restart(AbsurdConditions.AbsurdTone);
+            if (tutor != null && signage == null) tutor.Restart(AbsurdConditions.AbsurdTone);
             Cue(AbsurdCue.LobbyIntro);
         }
 
@@ -116,10 +123,18 @@ namespace DepthLab.Absurd
             Telemetry.Log(e);
         }
 
-        /// <summary>Asks Nova to say a line; without a working tutor the cue still arms its task immediately.</summary>
+        /// <summary>
+        /// Shows a line on the zone's wall terminal (or, in older builds, has Nova say it). Either way a cue that arms
+        /// a task arms it.
+        /// </summary>
         public void Cue(AbsurdCue cue, bool interrupt = true)
         {
-            if (tutor != null && tutor.Ready) tutor.Say(cue, interrupt);
+            if (signage != null)
+            {
+                signage.Show(cue);
+                OnCuePresented(cue);
+            }
+            else if (tutor != null && tutor.Ready) tutor.Say(cue, interrupt);
             else OnCuePresented(cue);
         }
 
@@ -174,7 +189,38 @@ namespace DepthLab.Absurd
 
         internal void OnHooked(AbsurdBody body)
         {
+            if (body.TryGetComponent(out AbsurdExplosive explosive))
+            {
+                explosive.Arm();
+                return;
+            }
             Cue(body.decoy ? AbsurdCue.Boot : AbsurdCue.Hooked);
+        }
+
+        internal void OnExploded(AbsurdExplosive explosive)
+        {
+            if (explosive.finale && finale != null)
+            {
+                if (Stage == AbsurdStage.Finale) finale.OnBlast();
+                return;
+            }
+            Cue(AbsurdCue.TankBoom, false);
+        }
+
+        internal void OnFinaleBlast()
+        {
+            if (Stage == AbsurdStage.Finale) Stage = AbsurdStage.Escape;
+            Cue(AbsurdCue.FinaleBlast);
+        }
+
+        internal void OnRifleEquipped(AbsurdPointer pointer)
+        {
+            Cue(pointer.IsXR ? AbsurdCue.RifleEquippedXR : AbsurdCue.RifleEquippedDesktop, false);
+        }
+
+        internal void OnRodDropped()
+        {
+            Cue(AbsurdCue.RodDropped, false);
         }
 
         internal void OnCaught(AbsurdBody body)
@@ -231,15 +277,32 @@ namespace DepthLab.Absurd
 
         internal void OnPoint(float errorDeg)
         {
-            if (Stage == AbsurdStage.Point) Stage = AbsurdStage.Probe;
-            Cue(AbsurdCue.ProbeQuestion);
+            if (finale == null)
+            {
+                if (Stage == AbsurdStage.Point) Stage = AbsurdStage.Probe;
+                Cue(AbsurdCue.ProbeQuestion);
+                return;
+            }
+            if (Stage == AbsurdStage.Point) Stage = AbsurdStage.Finale;
+            // PROB19: the rod waits on the quiz room's own rack (it was left in the hall).
+            if (rod != null && finaleRodRack != null) rod.UseRack(finaleRodRack);
+            Log(new AbsurdEvent("finale_start"));
+            Cue(AbsurdCue.FinaleIntro);
         }
 
         internal void OnProbe(bool sameLocation)
         {
             Stage = AbsurdStage.Done;
             doneTimer = DoneDelay;
+            Cleared();
             Cue(AbsurdCue.ProbeDone);
+        }
+
+        /// <summary>The annex is cleared: the clear jingle, and the hub crowd will be dancing on the stage.</summary>
+        private void Cleared()
+        {
+            HubParty.Celebrate();
+            if (App != null) App.PlaySuccess();
         }
 
         private void StartSession()
@@ -253,7 +316,7 @@ namespace DepthLab.Absurd
             Telemetry.Room = "lobby";
             Telemetry.Begin(AbsurdTelemetry.FormatParticipant(AbsurdTelemetry.StoredParticipant));
             Log(new AbsurdEvent("session_start", Application.platform.ToString()) { response = Application.version });
-            if (tutor != null) tutor.Restart(AbsurdConditions.AbsurdTone);
+            if (tutor != null && signage == null) tutor.Restart(AbsurdConditions.AbsurdTone);
             Cue(AbsurdCue.LobbyIntro);
         }
 
@@ -272,9 +335,18 @@ namespace DepthLab.Absurd
             {
                 interaction.CancelAll();
                 interaction.Capture = null;
+                // PROB20: whatever is in a hand (rod, AK-12, the fished AK-47) rides on the camera or a controller,
+                // outside this hierarchy; put it all back before the player is sent to the hub.
+                interaction.StowAll();
             }
+            foreach (AbsurdRifle gun in FindObjectsByType<AbsurdRifle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (gun != null && gun.annex == this) gun.ResetState();
             // The rod may hang from a controller outside this hierarchy.
-            if (rod != null) rod.ResetState();
+            if (rod != null)
+            {
+                rod.UseRack(null);
+                rod.ResetState();
+            }
             GetComponentsInChildren(true, resettables);
             foreach (IAbsurdResettable resettable in resettables) resettable.ResetState();
             resettables.Clear();
@@ -333,6 +405,16 @@ namespace DepthLab.Absurd
                     lookBackSent = true;
                     Cue(AbsurdCue.LookBack);
                 }
+            }
+
+            // Out through the breach and back in the corridor where the loop began: the annex is done.
+            if (Stage == AbsurdStage.Escape && Zone == AbsurdZone.P1)
+            {
+                Stage = AbsurdStage.Done;
+                doneTimer = DoneDelay;
+                Log(new AbsurdEvent("finale_exit"));
+                Cleared();
+                Cue(AbsurdCue.FinaleDone);
             }
 
             if (Stage != AbsurdStage.Done || doneTimer <= 0f) return;

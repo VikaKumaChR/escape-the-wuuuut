@@ -11,7 +11,7 @@
 |---|---|
 | Gameplay | ✅ 4 labs, tutorial, scoring, saving, Nova guide — playable on desktop |
 | Languages | ✅ English / 한국어 / 中文 (press **L**) — Korean needs a native review |
-| VR | ⚠️ Controls are implemented, but **no XR loader** is installed (no OpenXR / XR Management) |
+| VR | ⚠️ OpenXR 1.19 + XR Management 4.7 set up for **Android / Meta Quest** (T06); the Quest APK builds. Not yet played on a headset |
 | Comfort | ⚠️ Snap turn and stepped movement exist; **no vignette** yet |
 | Tests | ⚠️ EditMode 172/195 and PlayMode 19/61 pass; every failure already happens on the original import (run 2026-11-11, before and after localization) |
 | Tooling | ⚠️ The project path on Windows exceeds 260 characters, which breaks some editor windows |

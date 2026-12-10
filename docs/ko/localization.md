@@ -17,7 +17,7 @@ flowchart LR
     end
     CSV[("strings.csv<br/>zh · en · ko")]
     LOC["Loc<br/>T() / F()"]
-    APP["LocalizedTextApplier<br/>씬에 저장된 라벨 재번역<br/>Noto Sans 대체 폰트 추가<br/>L 키 = 언어 전환"]
+    APP["LocalizedTextApplier<br/>씬에 저장된 라벨 재번역<br/>한국어는 바탕체, Noto Sans 대체 폰트<br/>L 키 = 언어 전환"]
     UI["선택한 언어로 표시되는<br/>TextMeshPro·uGUI 텍스트"]
     CSV --> LOC
     B --> LOC --> UI
@@ -27,7 +27,7 @@ flowchart LR
 
 1. **중국어 원문이 키입니다.** 코드에서 `Loc.T("出口未解锁")`를 호출하면 `EXIT LOCKED`, `출구 잠김`, `出口未解锁` 중 하나가 반환됩니다. 숫자가 들어가는 문장은 서식 키를 사용합니다: `Loc.F("进度  {0}/{1}", progress, goal)`.
 2. **씬·프리팹에 저장된 라벨**은 디스크에 중국어 그대로 남아 있습니다. 런타임에 `LocalizedTextApplier`(자동 생성, 씬 연결 불필요)가 모든 TextMeshPro·uGUI 텍스트를 찾아 현재 언어로 바꿉니다. 씬을 불러올 때, 언어를 바꿀 때, 그리고 새로 나타나는 UI를 위해 0.5초마다 실행됩니다.
-3. **한글 글리프:** 미리 구운 SDF 아틀라스에는 원래 UI에 쓰인 글자만 들어 있습니다. 그래서 프로젝트에 포함된 **Noto Sans CJK** 폰트(한글 음절 11,172자 전체 포함)로 *동적* TextMeshPro 대체 폰트를 만들어 사용 중인 폰트에 연결합니다. 한국어가 □ 상자로 깨지지 않습니다.
+3. **한국어 폰트와 글리프:** 한국어를 선택하면 한국어 텍스트가 **바탕(Batang)** 체로 표시됩니다. 바탕체는 실행 시 Windows에 설치된 폰트에서 읽어 오므로 폰트 파일은 저장소에 없습니다(Windows 라이선스에 포함된 폰트입니다). 적용기는 사용 중인 폰트의 대체 폰트 목록 맨 앞에 바탕체를 넣고, 영어나 중국어로 바꾸면 다시 뺍니다. 미리 구운 SDF 아틀라스에는 원래 UI에 쓰인 글자만 들어 있으므로, 프로젝트에 포함된 **Noto Sans CJK**(한글 음절 11,172자 전체 포함)로 만든 *동적* 대체 폰트도 함께 연결합니다. 이 폰트가 그 밖의 빠진 글자를 채우고 바탕체가 없는 PC에서는 한국어도 표시하므로, 글자가 □ 상자로 깨지지 않습니다. 다른 설치 폰트를 쓰려면 `DistortedSpaceLocalization.asset`의 **Korean Font Family**를 바꾸세요.
 4. **언어 결정 순서:** 처음 실행하면 OS가 한국어일 때 한국어, 중국어일 때 중국어, 그 외에는 영어로 시작합니다. 이후에는 마지막으로 고른 언어가 저장됩니다(`PlayerPrefs` 키 `DistortedSpace.Language`).
    - 게임 안에서: **L** 키(언어 이름이 잠시 표시됩니다).
    - 에디터에서: **Tools › Distorted Space › Language**.
@@ -66,8 +66,8 @@ flowchart LR
 | 경로 | 역할 |
 |---|---|
 | `Assets/Localization/Runtime/Loc.cs` | 공개 API: `T`, `F`, `SetLanguage`, `Cycle`, `Current`, `LanguageChanged` |
-| `Assets/Localization/Runtime/LocalizedTextApplier.cs` | 씬 라벨 재번역, Noto Sans 대체 폰트, **L** 키, 언어 알림 |
-| `Assets/Localization/Runtime/LocalizationSettings.cs` | 문자열 표와 대체 폰트를 가리키는 ScriptableObject |
+| `Assets/Localization/Runtime/LocalizedTextApplier.cs` | 씬 라벨 재번역, 한국어 바탕체, Noto Sans 대체 폰트, **L** 키, 언어 알림 |
+| `Assets/Localization/Runtime/LocalizationSettings.cs` | 문자열 표, 대체 폰트, 한국어 시스템 폰트를 지정하는 ScriptableObject |
 | `Assets/Localization/Resources/DistortedSpaceLocalization.asset` | 설정 인스턴스(`Resources.Load`로 로드) |
 | `Assets/Localization/Data/strings.csv` | 문자열 표 |
 | `Assets/Localization/Editor/LocalizationMenu.cs` | *Tools › Distorted Space* 메뉴 |

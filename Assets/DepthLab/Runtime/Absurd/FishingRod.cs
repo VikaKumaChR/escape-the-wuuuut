@@ -2,17 +2,19 @@ using UnityEngine;
 
 namespace DepthLab.Absurd
 {
-    public enum RodState { Stowed, Idle, Charging, Flying, Landed, Hooked, Caught }
+    public enum RodState { Stowed, Idle, Charging, Flying, Landed, Hooked, Caught, Dropped }
 
     /// <summary>
     /// "How to Fish"-style remote manipulation. Cast the bobber, hook a prop, then reel: every metre of line pulls the
     /// prop closer and shrinks it so its visual angle stays constant. Hand input and object motion are deliberately
     /// non-isomorphic (wrist twist or wheel notches become metres of line).
-    /// Quest: hold trigger, swing, release to cast; twist the wrist or hold A/X to reel; B/Y drops or stows.
-    /// Desktop: hold left mouse to charge, release to cast at the cursor; wheel or Space reels; F drops or stows.
+    /// Quest: hold the trigger to charge (ticks and a growing buzz), release to cast; a swing adds power; twist the
+    /// wrist or hold A/X to reel; B/Y drops the catch, then
+    /// the rod itself. Desktop: hold left mouse to charge, release to cast at the cursor; wheel or Space reels; F drops.
+    /// A dropped rod falls with physics and is picked up again with a click; out of reach it returns to its rack.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class FishingRod : MonoBehaviour, IAbsurdResettable
+    public sealed class FishingRod : MonoBehaviour, IAbsurdResettable, IAbsurdClickable
     {
         public const float ReelMetresPerTurn = 1.5f;
         public const float TwistDeadbandDeg = .3f;
@@ -45,7 +47,10 @@ namespace DepthLab.Absurd
         private Vector3 hookLocal, flightVelocity;
         private Quaternion lastAim = Quaternion.identity;
         private bool hasAim;
-        private float chargeStart, nextChargeTick, flightStart, hookTime, reeled, castSpeed;
+        private float chargeStart, nextChargeTick, flightStart, hookTime, reeled, castSpeed, lostTime;
+        private Rigidbody physicsBody;
+        private Collider pickup;
+        private Transform primaryRack;
 
         public RodState State { get; private set; } = RodState.Stowed;
         public AbsurdPointer Pointer { get; private set; }
@@ -61,6 +66,44 @@ namespace DepthLab.Absurd
                 line.positionCount = LinePoints;
             }
             SetLineVisible(State != RodState.Stowed);
+            physicsBody = GetComponent<Rigidbody>();
+            pickup = GetComponent<Collider>();
+            if (primaryRack == null) primaryRack = rackAnchor;
+            SetPhysical(false);
+        }
+
+        /// <summary>
+        /// Makes <paramref name="rack"/> the rod's home (null: back to the hall rack). A rod that is not in a hand
+        /// moves there at once; one in a hand goes there the next time it is put away.
+        /// </summary>
+        public void UseRack(Transform rack)
+        {
+            if (primaryRack == null) primaryRack = rackAnchor;
+            Transform wanted = rack != null ? rack : primaryRack;
+            if (wanted == null || wanted == rackAnchor) return;
+            rackAnchor = wanted;
+            if (State == RodState.Stowed || State == RodState.Dropped)
+            {
+                DropHooked("stow", true);
+                if (Pointer != null && Pointer.Rod == this) Pointer.Rod = null;
+                Pointer = null;
+                Stow();
+            }
+        }
+
+        public bool CanClick(AbsurdPointer pointer, RaycastHit hit)
+        {
+            return annex != null && annex.Active && State == RodState.Dropped;
+        }
+
+        public void Click(AbsurdPointer pointer, RaycastHit hit)
+        {
+            Equip(pointer);
+            if (Pointer != pointer) return;
+            annex.Log(new AbsurdEvent("equip", "rod") { inputMode = pointer.InputMode, response = "picked_up" });
+            annex.OnRodEquipped(pointer);
+            if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Pickup, hit.point, .9f);
+            pointer.Haptic(.3f, .05f);
         }
 
         public void Equip(AbsurdPointer pointer)
@@ -70,6 +113,8 @@ namespace DepthLab.Absurd
             if (parent == null) return;
             if (Pointer != null) Stow();
             if (pointer.Rod != null && pointer.Rod != this) pointer.Rod.Stow();
+            if (pointer.Rifle != null) pointer.Rifle.Stow();
+            SetPhysical(false);
             Pointer = pointer;
             pointer.Rod = this;
             transform.SetParent(parent, false);
@@ -96,6 +141,7 @@ namespace DepthLab.Absurd
             if (Pointer != null && Pointer.Rod == this) Pointer.Rod = null;
             Pointer = null;
             State = RodState.Stowed;
+            SetPhysical(false);
             if (rackAnchor != null)
             {
                 transform.SetParent(rackAnchor, false);
@@ -142,8 +188,7 @@ namespace DepthLab.Absurd
                     if (!acceptInput) break;
                     if (pointer.SecondaryPressed)
                     {
-                        Stow();
-                        annex.Log(new AbsurdEvent("stow", "rod") { inputMode = pointer.InputMode });
+                        Drop(pointer);
                         return;
                     }
                     if (pointer.TriggerPressed && !pointer.PressConsumed) BeginCharge();
@@ -152,7 +197,7 @@ namespace DepthLab.Absurd
                     PlaceBobberAtTip();
                     if (!acceptInput) State = RodState.Idle;
                     else if (!pointer.TriggerDown) Cast(pointer);
-                    else if (!pointer.IsXR && Time.time >= nextChargeTick) ChargeTick();
+                    else if (Time.time >= nextChargeTick) ChargeTick(pointer);
                     break;
                 case RodState.Flying:
                     Fly(pointer, deltaTime);
@@ -187,6 +232,51 @@ namespace DepthLab.Absurd
             UpdateLine();
         }
 
+        /// <summary>Lets go of the rod itself: it falls with physics where the hand was.</summary>
+        public void Drop(AbsurdPointer pointer)
+        {
+            DropHooked("rod_dropped", true);
+            if (Pointer != null && Pointer.Rod == this) Pointer.Rod = null;
+            Pointer = null;
+            State = RodState.Dropped;
+            lostTime = 0f;
+            transform.SetParent(annex != null ? annex.transform : null, true);
+            SetLineVisible(false);
+            SetPhysical(true);
+            Transform head = annex != null && annex.App != null ? annex.App.Head : null;
+            if (physicsBody != null && head != null) physicsBody.linearVelocity = head.forward * 1.2f + Vector3.up * .6f;
+            if (annex == null) return;
+            annex.Log(new AbsurdEvent("drop", "rod") { inputMode = pointer != null ? pointer.InputMode : null });
+            annex.OnRodDropped();
+        }
+
+        private void Update()
+        {
+            if (State != RodState.Dropped || annex == null || annex.App != null && annex.App.IsPaused) return;
+            // Out of the walkable floor plan or through the floor: back to the rack after a short beat.
+            Vector3 local = annex.transform.InverseTransformPoint(transform.position);
+            bool reachable = local.y > -.5f && AbsurdLayout.ZoneAt(local) != AbsurdZone.Outside;
+            lostTime = reachable ? 0f : lostTime + Time.deltaTime;
+            if (lostTime <= 2f) return;
+            annex.Log(new AbsurdEvent("respawn", "rod"));
+            Stow();
+        }
+
+        private void SetPhysical(bool physical)
+        {
+            if (physicsBody != null)
+            {
+                if (!physical && !physicsBody.isKinematic)
+                {
+                    physicsBody.linearVelocity = Vector3.zero;
+                    physicsBody.angularVelocity = Vector3.zero;
+                }
+                physicsBody.isKinematic = !physical;
+                physicsBody.useGravity = physical;
+            }
+            if (pickup != null) pickup.enabled = physical;
+        }
+
         private Transform AimParent(AbsurdPointer pointer)
         {
             if (!pointer.IsXR)
@@ -212,11 +302,13 @@ namespace DepthLab.Absurd
             nextChargeTick = Time.time;
         }
 
-        private void ChargeTick()
+        private void ChargeTick(AbsurdPointer pointer)
         {
             nextChargeTick = Time.time + .15f;
             float charge = Mathf.Clamp01((Time.time - chargeStart) / 1.2f);
             if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Tick, tip.position, .4f, 1f + charge);
+            // A controller has no visible cursor: the buzz grows with the charge, full after 1.2 s.
+            pointer.Haptic(Mathf.Lerp(.1f, .6f, charge), .06f);
         }
 
         private void Cast(AbsurdPointer pointer)
@@ -226,9 +318,9 @@ namespace DepthLab.Absurd
             float aimDistance = float.NaN;
             // Both devices aim with their pointer ray; effort (desktop charge, Quest swing speed) only sets the power,
             // so a weak throw falls short instead of changing direction.
-            castSpeed = pointer.IsXR
-                ? Mathf.Clamp(TipSpeed() * 2.5f, 3f, 18f)
-                : ForcedPerspectiveMath.DesktopCastSpeed(Time.time - chargeStart);
+            // Quest: the held charge sets the power like the desktop; a real swing can still throw harder.
+            float charged = ForcedPerspectiveMath.DesktopCastSpeed(Time.time - chargeStart);
+            castSpeed = pointer.IsXR ? Mathf.Clamp(Mathf.Max(charged, TipSpeed() * 2.5f), 3f, 18f) : charged;
             PhysicsScene physics = gameObject.scene.GetPhysicsScene();
             bool hasTarget = AbsurdPhysics.Raycast(physics, pointer.Ray.origin, pointer.Ray.direction, MaxLine, hits,
                 null, out RaycastHit hit);
@@ -372,6 +464,16 @@ namespace DepthLab.Absurd
                 inputMode = pointer.InputMode
             });
             annex.OnCaught(Hooked);
+            // A gun fished out of the air is ready to use: the rod goes back on its rack, the gun into the hand.
+            if (Hooked != null && Hooked.TryGetComponent(out AbsurdRifle gun) && gun.floatingBody == Hooked)
+            {
+                AbsurdBody caught = Hooked;
+                Hooked = null;
+                caught.ReleaseOwner(this);
+                State = RodState.Idle;
+                PlaceBobberAtTip();
+                gun.TakeFromLine(pointer);
+            }
         }
 
         private void Hang()

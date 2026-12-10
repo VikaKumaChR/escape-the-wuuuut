@@ -10,12 +10,19 @@ namespace DepthLab
         public DepthLabApp app;
         [Min(0f)] public float gravity = 9.81f;
         [Min(.1f)] public float recoveryDepth = 1.5f;
+        [Tooltip("Only pull the player down in free-roam activities (the annex). The hub's raised arrival platform " +
+                 "is higher than the capsule's step, so gravity there would strand a tutorial player on the floor.")]
+        public bool freeRoamOnly;
+        [Tooltip("Horizontal speed, m/s, that slides a capsule off an edge it is perched on (grounded on a corner " +
+                 "with nothing under its centre), e.g. the side of the tank's barrel ramp. 0 turns it off.")]
+        [Min(0f)] public float edgeSlideSpeed = 1.5f;
         private float fallingSpeed;
         private int chapter = int.MinValue;
         private IDepthLabActivity activity;
         private Vector3 safeFeet;
         private bool warned;
         private readonly RaycastHit[] floorHits = new RaycastHit[32];
+        private readonly RaycastHit[] edgeHits = new RaycastHit[16];
 
         private void Update()
         {
@@ -30,7 +37,7 @@ namespace DepthLab
                 return;
             }
             CharacterController motor = app.input.motor;
-            if (!motor.enabled || app.IsPaused)
+            if (!motor.enabled || app.IsPaused || (freeRoamOnly && !app.IsFreeRoam))
                 return;
             if (chapter != app.ActiveChapter || !ReferenceEquals(activity, app.ActiveActivity))
             {
@@ -63,6 +70,7 @@ namespace DepthLab
             motor.Move(Vector3.down * fallingSpeed * Time.deltaTime);
             if (!motor.isGrounded)
                 return;
+            SlideOffEdge(motor);
 
             int count = Physics.RaycastNonAlloc(feet + Vector3.up * .2f, Vector3.down,
                 floorHits, .45f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -77,6 +85,50 @@ namespace DepthLab
                 safeFeet = new Vector3(app.Head.position.x, floorHits[i].point.y, app.Head.position.z);
                 break;
             }
+        }
+
+        /// <summary>
+        /// A grounded CharacterController only gets the small "stay grounded" push each frame, which is not enough to
+        /// slide its rounded bottom off a corner: a player who stops on the edge of a box (the barrel ramp's side, the
+        /// tank's hull) would hang there in mid-air. When nothing is under the capsule's centre, move it away from the
+        /// point it rests on until gravity takes over.
+        /// </summary>
+        private void SlideOffEdge(CharacterController motor)
+        {
+            if (!(edgeSlideSpeed > 0f)) return;
+            Transform root = motor.transform;
+            Vector3 scale = root.lossyScale;
+            float radius = motor.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float half = Mathf.Max(motor.height * Mathf.Abs(scale.y) * .5f, radius);
+            Vector3 bottom = root.TransformPoint(motor.center) + Vector3.down * (half - radius);
+            // Ground under the centre (flat or up to the slope limit) is within radius / cos(45°) + skin.
+            float reach = radius * 1.42f + motor.skinWidth + .05f;
+            if (Supported(Physics.RaycastNonAlloc(bottom, Vector3.down, edgeHits, reach,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), motor, out _))
+                return;
+            int count = Physics.SphereCastNonAlloc(bottom + Vector3.up * .05f, radius * .9f, Vector3.down, edgeHits,
+                .05f + radius * .1f + motor.skinWidth + .1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (!Supported(count, motor, out RaycastHit rest)) return;
+            Vector3 away = bottom - rest.point;
+            away.y = 0f;
+            if (away.sqrMagnitude < 1e-6f) return;
+            motor.Move(away.normalized * (edgeSlideSpeed * Time.deltaTime));
+        }
+
+        private bool Supported(int count, CharacterController motor, out RaycastHit nearest)
+        {
+            nearest = default;
+            float best = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = edgeHits[i];
+                if (hit.collider == null || hit.collider == motor || hit.collider.transform.IsChildOf(app.playerRoot) ||
+                    hit.distance <= 0f || hit.distance >= best)
+                    continue;
+                best = hit.distance;
+                nearest = hit;
+            }
+            return best < float.MaxValue;
         }
 
         public void Recover()

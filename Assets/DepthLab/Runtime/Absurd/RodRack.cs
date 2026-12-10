@@ -31,7 +31,8 @@ namespace DepthLab.Absurd
                 annex.Log(new AbsurdEvent("equip", "rod") { inputMode = pointer.InputMode });
                 annex.OnRodEquipped(pointer);
             }
-            if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Click, hit.point, .8f);
+            // Taking the rod is picking something up; putting it back is a plain click.
+            if (annex.Sfx != null) annex.Sfx.Play(rod.Pointer == pointer ? SfxKind.Pickup : SfxKind.Click, hit.point, .9f);
             pointer.Haptic(.3f, .05f);
         }
     }

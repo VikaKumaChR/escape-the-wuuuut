@@ -24,6 +24,12 @@ namespace DepthLab.Absurd
         bool TryCapture(AbsurdPointer pointer);
     }
 
+    /// <summary>Something the rifle can hit and react to (statues, the guard, floating parts). Called before the impulse.</summary>
+    public interface IAbsurdShootable
+    {
+        void Shot(Vector3 point, Vector3 direction, AbsurdPointer pointer);
+    }
+
     /// <summary>Restores the authored state when the annex is entered or replayed.</summary>
     public interface IAbsurdResettable
     {
@@ -42,6 +48,7 @@ namespace DepthLab.Absurd
         LobbyIntro, CrateGrabbed, PlateProgress, PlateLatched,
         HallIntro, RodEquippedXR, RodEquippedDesktop, Hooked, Boot, Caught,
         SocketWrong, SocketTooSmall, SocketTooBig, SocketOk,
-        RoomA, DuckWrong, DuckOk, RoomB, PointingPrompt, ProbeQuestion, ProbeDone, Respawn, LookBack
+        RoomA, DuckWrong, DuckOk, RoomB, PointingPrompt, ProbeQuestion, ProbeDone, Respawn, LookBack,
+        FinaleIntro, FinaleBlast, FinaleDone, RifleEquippedXR, RifleEquippedDesktop, TankBoom, RodDropped
     }
 }

@@ -9,7 +9,7 @@ The current build is a **desktop preview**: you play with keyboard and mouse in 
 
 ## ▶️ Start
 
-1. Open the scene **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`** (it is the first scene in *Build Settings*).
+1. Open the scene **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`** (it is the first scene in *Build Settings*). If the editor starts on an empty *Untitled* scene, it opens this scene by itself; untick **Twisted Space › Open Playable Demo On Startup** to turn that off.
 2. Press **▶ Play**, then **click once inside the Game view** — the game only receives input while the Game view has focus.
 3. On the main menu, pick **TUTORIAL** for the 7-step practice, or start the first lab.
 4. Press **L** at any time to switch the language: **English → 한국어 → 中文**. Your choice is remembered.

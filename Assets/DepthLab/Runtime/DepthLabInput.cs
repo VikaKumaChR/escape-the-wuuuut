@@ -93,7 +93,8 @@ namespace DepthLab
 
         private void UpdateInput(DepthLabApp app, bool xrActive, bool focused, float deltaTime, float time)
         {
-            bool home = app != null && !xrActive && !app.IsPlaying && !app.IsTutorial &&
+            // The hub between experiments: desktop and VR can both walk and turn here.
+            bool home = app != null && !app.IsPlaying && !app.IsTutorial &&
                 (IsPageActive(app.homePage) || IsPageActive(app.chapterPage) ||
                  IsPageActive(app.detailPage) || IsPageActive(app.creditsPage) ||
                  IsPageActive(app.finalPage));

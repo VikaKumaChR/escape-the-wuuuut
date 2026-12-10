@@ -42,10 +42,12 @@ After moving or resizing geometry, run **Report Z-Fighting**: the Console should
 | Action | Desktop | Meta Quest |
 |---|---|---|
 | Grab and resize a prop (within 4.5 m) | Hold **left mouse** on it, look elsewhere, release | Hold **trigger** with the controller ray, aim elsewhere, release |
-| Take or put back the fishing rod | **Click** the rack right of the hall entrance | **Trigger** on the rack |
+| Take or put back the fishing rod | **Click** the rack right of the hall entrance (in the finale, the rack in the quiz room; the rod is moved there) | **Trigger** on the rack |
 | Cast | Hold **left mouse** to charge (up to 1.2 s), release at the cursor target | Aim the ray, hold **trigger**, swing, release (a faster swing throws farther) |
 | Reel in | **Mouse wheel** or hold **Space** | **Twist the wrist** (either direction) or hold **A/X** |
-| Drop the catch or stow the rod | **F** | **B/Y** |
+| Drop the catch, press again to drop the rod (click a dropped rod to take it back) | **F** | **B/Y** |
+| Take the assault rifle (stand right of the rod rack), fire, drop | **Click** it, **left click** to fire, **F** to drop | **Trigger** on it, **trigger** to fire, **B/Y** to drop |
+| Get the floating AK-47 | Cast at it and reel it in (it is equipped at once) | Same |
 | Answer (ducks, pointing, yes/no) | **Left click** | **Trigger** |
 | Move, look, pause, recover | As in the labs (WASD, right mouse, Esc, R) | As in the labs (sticks, menu button) |
 
@@ -56,12 +58,12 @@ After moving or resizing geometry, run **Report Z-Fighting**: the Console should
 | Plate | Grow the 10 kg crate until the plate reads 60 kg | Forced-perspective placement (distance, scale, mass) |
 | Fish | Equip the rod, cast at the key on the ledge, reel it in (a boot is a decoy) | Non-isomorphic remote manipulation (cast speed, reel speed, hook-to-catch time) |
 | Socket | Resize the key to 60 cm ± 20 % and drop it in the socket | Size calibration through forced perspective (attempts, scale ratio) |
-| Ducks | From the doorway, click the duck that is truly the largest | Size constancy: all five ducks subtend the same visual angle |
+| Ducks | From the doorway, click the duck that is truly the largest. After the right answer the ducks waddle into a row behind the rail, smallest to largest, so you see the trick; from then on a click makes a duck quack and hop | Size constancy: all five ducks subtend the same visual angle, so only distance cues (floor texture, perspective, stereo, motion parallax) tell their true size. The reveal comes after the answer, so it does not affect the measure |
 | Walk | Walk the U-shaped corridor; the room changes while you face away | Change blindness / impossible space (swap look-dot) |
 | Point | Point to where you first entered the annex | Spatial updating (signed azimuth error, response time) |
-| Probe | Answer: is this the same place as the duck room? | Awareness of the overlap (yes/no, response time) |
+| Finale | In the quiz room, fish (or shoot) the fuse tank in the floor pool; it blows the jammed tank and the wall plug away. Walk out through the breach into the first corridor | How the swapped room connects back to the start (blast and exit events) |
 
-Nova presents every instruction. Her text is localised and switches with **L**.
+Every instruction appears on the **wall terminal** of the zone you are in (lamp blinks, short beep); nothing follows you. Door lamps turn green when a door opens. The text is localised and switches with **L**. See also [Final round](final-round.md).
 
 ## 🧪 Conditions
 
@@ -96,18 +98,19 @@ The annex uses the project's own models from the `Models` folder (Paradox `.mesh
 - `Meshes/*.bytes`: positions, normals, UVs and indices, already in Unity space and facing +Z;
 - `Textures/*.png`: RGB, at most 1024 px.
 
-Build Or Rebuild (or **Reference Models ▸ Build Prefabs**) turns them into meshes, URP Lit materials and prefabs in `Assets/DepthLab/Generated/ReferenceModels`. Drag a prefab into any scene to use the models the annex does not place (Scorpion, Challenger 2 desert, the RGC-80 colour variants). Animations (`.anim`) are not converted, so the models stand in their bind pose.
+Build Or Rebuild (or **Reference Models ▸ Build Prefabs**) turns them into meshes, URP Lit materials and prefabs in `Assets/DepthLab/Generated/ReferenceModels`. Drag a prefab into any scene to use the models the annex does not place (Scorpion, Challenger 2 desert, the RGC-80 colour variants). Animations (`.anim`) are not converted. The militia guard is the exception to the bind pose: `pdx_to_unity.py` also writes his skeleton and skin weights (`Skins/*.bytes`), and `AbsurdGuard` poses the bones in code (arms down, walk cycle, flinch, fall).
 
 | Where | Model | Size | Role |
 |---|---|---|---|
-| Lobby, beside the hall door | AGL militia infantry | 1.8 m | Guard, and the only familiar-size cue (a human) in the annex |
+| Lobby, beside the hall door | AGL militia infantry (skinned) | 1.8 m | Guard and the one familiar-size cue (a human). Follows the player everywhere in the annex (round 3), round ponds, never into one; the rifle makes him flash red, the last hit draws `Hurt01`, five hits knock him down for 12 s (`Hitdown`) |
 | Rod rack | AK-12 | 0.94 m | Decor, no collider, so clicks still reach the rack |
 | Fishing rod | EFS beam saber hilt | 0.3 m | The rod's grip |
 | Hall entrance, west | RX-78-2 | 0.6 m figure on a pedestal | **Grabbable** (`gundam_figure`, 1.5 kg): forced perspective can grow it to about 4.8 m |
-| Hall, west | Challenger 2 | 7.6 m long | Decor |
-| Hall, west | RX-78-2 | 5 m statue | Decor. Same mesh as the figure, so shape stays constant while size does not |
-| Hall, east | RX-78 NT-1, shield, gatling | 5 m | Decor |
-| Hall, east | RGC-80 (GM Cannon), NT-1 beam rifle | 5 m, 3 m | Decor |
+| Hall, west | Challenger 2 | 7.6 m long | Nose-dived, muzzle on the floor: a ramp along the barrel (about 34°) leads onto the turret roof, a vantage point for the key |
+| Hall, west | RX-78-2 | 4.6 m statue | "Deified": floats over a glowing pedestal, turns by itself, halo and rising glyphs. Eight rifle hits blow it apart; it reforms after 15 s. Same mesh as the figure |
+| Hall, east | RX-78 NT-1 (statue as above); shield, gatling (floating) | 4.6 m | Floating parts drift until the rod hooks them or the rifle knocks them down |
+| Hall, east | RGC-80 (GM Cannon) statue; NT-1 beam rifle (floating) | 4.6 m, 2.6 m | As above |
+| Hall, high above the entrance | AK-47 (floating) | 1.1 m | Fish it down and it is a working rifle in your hand; dropped out of reach, it floats back |
 
 - Every decor model except the AK-12 and the grip has a box collider. All of them stay clear of the rack, socket, doors, pond, key ledge and the central sight line to the key.
 - **Texture condition:** each model material (`<texture> NoPixel`) has an untextured twin (`<texture> Flat NoPixel`) in the texture's surface-weighted mean colour. Both are registered on `PixelTextureSwitch`, so the **flat** condition strips the models' textures too.
@@ -160,10 +163,14 @@ The file holds two kinds of row: **pose** rows every 100 ms, and an **event** ro
 | `plate` | `insufficient` (at most once every 20 s) or `latched` |
 | `socket` | `ok`, `too_small`, `too_big`, `wrong_object` |
 | `duck` | `correct` or `wrong`, one row per attempt |
+| `duck_play` | A click on a duck after the task (play, not an answer) |
 | `swap` | The room changed (look-dot at that moment) |
 | `point` | Signed error and response time |
 | `probe` | `yes` (noticed the shared location) or `no` |
 | `respawn`, `door_open` | Housekeeping |
+| `guard_hit` / `guard_down` / `guard_up` / `guard_catch_up` / `guard_room_swap` | The guard: response = health left; `guard_catch_up` when he reappears on the trail out of sight; `guard_room_swap` when the room was swapped while he stood in it and he stepped back onto the trail |
+| `idol_hit` / `idol_destroyed` / `idol_reformed` | A statue (target `idol_rx78`, `idol_nt1`, `idol_gm`) |
+| `knocked_down` | A floating part shot out of the air |
 
 ## ⚙️ Performance and comfort
 

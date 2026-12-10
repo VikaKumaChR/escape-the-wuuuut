@@ -6,7 +6,7 @@ namespace DepthLab
     {
         Start, Chapters, Detail, PlaySelected, Menu, Tutorial, TutorialNext, TutorialSkip,
         Settings, Credits, Exit, CancelModal, ConfirmExit, Pause, Resume, Hint, Replay,
-        NextChapter, ResetProgress, ConfirmReset, Defaults, SettingsBack, Final, PlayAgain, Continue
+        NextChapter, ResetProgress, ConfirmReset, Defaults, SettingsBack, Final, PlayAgain, Continue, Language
     }
 
     public sealed class DepthLabCommand : MonoBehaviour

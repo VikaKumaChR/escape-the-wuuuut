@@ -91,6 +91,90 @@ namespace DepthLab.Editor
             return node;
         }
 
+        public const string SkinFolder = SourceFolder + "/Skins";
+
+        /// <summary>True when Tools/pdx_to_unity.py wrote a skeleton for this model (the human models).</summary>
+        public static bool HasSkin(string model)
+        {
+            return File.Exists(SkinFolder + "/" + model + ".bytes");
+        }
+
+        /// <summary>
+        /// A posable copy of a skinned model: a SkinnedMeshRenderer on <paramref name="name"/> and the converted
+        /// skeleton as child transforms in bind pose (the model's own A-pose). Code then drives the bones; no clip is
+        /// used. The skinned mesh asset is written next to the static one ("&lt;model&gt; Skinned.asset").
+        /// </summary>
+        public static GameObject CreateSkinned(string model, string name, Transform parent)
+        {
+            if (!HasSkin(model)) throw new FileNotFoundException("No skeleton converted for " + model + " in " + SkinFolder);
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(model));
+            MeshFilter filter = prefab != null ? prefab.GetComponent<MeshFilter>() : null;
+            MeshRenderer source = prefab != null ? prefab.GetComponent<MeshRenderer>() : null;
+            if (filter == null || filter.sharedMesh == null || source == null)
+            {
+                prefab = Build(model);
+                filter = prefab.GetComponent<MeshFilter>();
+                source = prefab.GetComponent<MeshRenderer>();
+            }
+            Mesh staticMesh = filter.sharedMesh;
+            ReferenceModelSkin.Data skin = ReferenceModelSkin.Read(File.ReadAllBytes(SkinFolder + "/" + model + ".bytes"));
+            if (skin.weights.Length != staticMesh.vertexCount)
+                throw new InvalidDataException(model + ": skin has " + skin.weights.Length + " vertices, mesh " +
+                    staticMesh.vertexCount + ".");
+
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            int count = skin.bones.Length;
+            var bones = new Transform[count];
+            var world = new Matrix4x4[count];
+            for (int i = 0; i < count; i++)
+            {
+                ReferenceModelBone bone = skin.bones[i];
+                world[i] = bone.inverseBind.inverse;
+                var node = new GameObject(bone.name).transform;
+                node.SetParent(bone.parent >= 0 ? bones[bone.parent] : root.transform, false);
+                Matrix4x4 local = bone.parent >= 0 ? world[bone.parent].inverse * world[i] : world[i];
+                node.localPosition = local.GetColumn(3);
+                Vector3 forward = local.GetColumn(2), up = local.GetColumn(1);
+                node.localRotation = forward.sqrMagnitude > 1e-8f && up.sqrMagnitude > 1e-8f
+                    ? Quaternion.LookRotation(forward, up) : Quaternion.identity;
+                bones[i] = node;
+            }
+
+            string meshPath = OutputFolder + "/" + model + " Skinned.asset";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            bool created = mesh == null;
+            if (created) mesh = new Mesh();
+            mesh.Clear();
+            mesh.name = model + " Skinned";
+            mesh.indexFormat = staticMesh.indexFormat;
+            mesh.SetVertices(staticMesh.vertices);
+            mesh.SetNormals(staticMesh.normals);
+            mesh.SetUVs(0, staticMesh.uv);
+            mesh.subMeshCount = staticMesh.subMeshCount;
+            for (int s = 0; s < staticMesh.subMeshCount; s++) mesh.SetTriangles(staticMesh.GetTriangles(s), s, false);
+            mesh.boneWeights = skin.weights;
+            var bindposes = new Matrix4x4[count];
+            Matrix4x4 rootToWorld = root.transform.localToWorldMatrix;
+            for (int i = 0; i < count; i++) bindposes[i] = bones[i].worldToLocalMatrix * rootToWorld;
+            mesh.bindposes = bindposes;
+            mesh.RecalculateBounds();
+            if (created) AssetDatabase.CreateAsset(mesh, meshPath);
+            else EditorUtility.SetDirty(mesh);
+
+            SkinnedMeshRenderer renderer = root.AddComponent<SkinnedMeshRenderer>();
+            renderer.sharedMesh = mesh;
+            renderer.bones = bones;
+            renderer.rootBone = bones[0];
+            renderer.sharedMaterials = source.sharedMaterials;
+            Bounds bounds = mesh.bounds;
+            bounds.Expand(bounds.size.magnitude * .6f);
+            renderer.localBounds = bounds;
+            renderer.updateWhenOffscreen = false;
+            renderer.quality = SkinQuality.Bone4;
+            return root;
+        }
+
         /// <summary>
         /// Pairs every reference material on these renderers with its untextured twin on the scene's
         /// PixelTextureSwitch (created when missing), so the participant's texture condition covers the models too.

@@ -80,6 +80,14 @@ namespace DepthLab.Absurd
             Cancel(right);
         }
 
+        /// <summary>Puts every held rod and gun back (leaving the annex, restart).</summary>
+        public void StowAll()
+        {
+            Retire(mouse);
+            Retire(left);
+            Retire(right);
+        }
+
         private static void Cancel(AbsurdPointer pointer)
         {
             IAbsurdHolder holder = pointer.Holder;
@@ -93,6 +101,7 @@ namespace DepthLab.Absurd
         {
             Cancel(pointer);
             if (pointer.Rod != null) pointer.Rod.Stow();
+            if (pointer.Rifle != null) pointer.Rifle.Stow();
         }
 
         private void Process(AbsurdPointer pointer, DepthLabApp app, float deltaTime)
@@ -115,6 +124,7 @@ namespace DepthLab.Absurd
                 else if (TryClick(pointer)) pointer.PressConsumed = true;
             }
             if (pointer.Rod != null) pointer.Rod.Tick(pointer, deltaTime, pointer.Holder == null);
+            if (pointer.Rifle != null) pointer.Rifle.Tick(pointer, deltaTime, pointer.Holder == null);
         }
 
         private static bool IsOverUI(AbsurdPointer pointer, DepthLabApp app)
@@ -131,6 +141,8 @@ namespace DepthLab.Absurd
                 return false;
             IAbsurdClickable clickable = hit.collider.GetComponentInParent<IAbsurdClickable>();
             if (clickable == null || !clickable.CanClick(pointer, hit)) return false;
+            // With the rifle in hand a prop is a target, not something to grab: let the shot have the press.
+            if (pointer.Rifle != null && clickable is ForcedPerspectiveGrab) return false;
             clickable.Click(pointer, hit);
             return true;
         }

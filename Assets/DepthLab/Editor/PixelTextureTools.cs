@@ -42,7 +42,28 @@ namespace DepthLab.Editor
         // Darker tints multiply the 0.55-1 greyscale pattern into near-black, hiding the texture gradient it adds.
         private const float MinimumPatternLuminance = .18f;
 
-        private enum Pattern { Stone, Planks, Bricks, Tiles, Metal, Water, Gold, Wool }
+        // Round 3 appends the user's palette (keep the order: the int value is used by SetReflectance callers).
+        private enum Pattern
+        {
+            Stone, Planks, Bricks, Tiles, Metal, Water, Gold, Wool,
+            Leaves, Foliage, Bark, Dirt, Prismarine, Sandstone, Crate, Tnt, Cracked, Eye, Glow, Console, Speaker, Slot, Hay
+        }
+
+        // Decals show their picture once per face (the built-in cube UVs), untiled and, except the crate, untinted.
+        private static readonly HashSet<Pattern> Decals = new HashSet<Pattern>
+        {
+            Pattern.Crate, Pattern.Tnt, Pattern.Eye, Pattern.Glow, Pattern.Console, Pattern.Speaker, Pattern.Slot, Pattern.Hay
+        };
+
+        // Greyscale pack art (the leaves): tinted at full strength, divided by its mean grey like the procedural patterns,
+        // so Lab 02 keeps its teal/blue/violet canopy (the 35 % rule would leave it grey).
+        private static readonly HashSet<Pattern> GreyPack = new HashSet<Pattern> { Pattern.Leaves, Pattern.Foliage };
+
+        // The pack's own normal maps (DirectX convention: green is flipped on import) where it ships one.
+        private static readonly Dictionary<Pattern, string> PackNormals = new Dictionary<Pattern, string>
+        {
+            { Pattern.Stone, "stone_n" }, { Pattern.Planks, "planks_oak_n" }
+        };
 
         private static readonly Pattern[] Patterns = (Pattern[])Enum.GetValues(typeof(Pattern));
 
@@ -52,9 +73,26 @@ namespace DepthLab.Editor
         // wool, duck, cloth, cream, cushion -> Wool.
         private static readonly (Pattern pattern, string[] keywords)[] Keywords =
         {
+            // Round 3 palette (specific names first): Lab 02 forest, annex rooms, props and mechanics.
+            (Pattern.Leaves, new[] { "nearfoliage" }),
+            (Pattern.Foliage, new[] { "midfoliage", "farfoliage" }),
+            (Pattern.Bark, new[] { "bark" }),
+            (Pattern.Dirt, new[] { "ch02_floor" }),
+            (Pattern.Prismarine, new[] { "room b teal" }),
+            (Pattern.Sandstone, new[] { "room a cream" }),
+            (Pattern.Tnt, new[] { "tnt" }),
+            (Pattern.Cracked, new[] { "cracked" }),
+            (Pattern.Eye, new[] { "receiver eye" }),
+            (Pattern.Glow, new[] { "emitter glow" }),
+            (Pattern.Console, new[] { "terminal housing" }),
+            (Pattern.Speaker, new[] { "speaker" }),
+            (Pattern.Slot, new[] { "socket slot" }),
+            (Pattern.Hay, new[] { "wanted" }),
+            (Pattern.Crate, new[] { "crate" }),
             (Pattern.Tiles, new[] { "floor" }),
             (Pattern.Bricks, new[] { "wall", "structure" }),
-            (Pattern.Metal, new[] { "metal", "titanium", "obsidian", "observer", "trim", "rail" }),
+            // Obsidian (the hub floor) is stone, not metal: the iron texture plus reflections made the floor a mirror.
+            (Pattern.Metal, new[] { "metal", "titanium", "observer", "trim", "rail" }),
             (Pattern.Planks, new[] { "wood", "crate", "plank", "rack", "rod" }),
             (Pattern.Water, new[] { "water", "pond" }),
             (Pattern.Gold, new[] { "gold", "amber", "key" }),
@@ -70,11 +108,27 @@ namespace DepthLab.Editor
             { Pattern.Stone, new[] { "stone", "cobblestone" } },
             { Pattern.Planks, new[] { "planks_oak", "oak_planks" } },
             { Pattern.Bricks, new[] { "brick", "bricks" } },
-            { Pattern.Tiles, new[] { "stonebrick", "stone_bricks", "quartz_block_side" } },
+            // Round 3: the brighter polished diorite replaces stone bricks on floors (the textured floors read darker).
+            { Pattern.Tiles, new[] { "stone_diorite_smooth", "stonebrick", "stone_bricks", "quartz_block_side" } },
             { Pattern.Metal, new[] { "iron_block" } },
             { Pattern.Water, new[] { "water_still" } },
             { Pattern.Gold, new[] { "gold_block" } },
-            { Pattern.Wool, new[] { "wool_colored_white", "white_wool" } }
+            { Pattern.Wool, new[] { "wool_colored_white", "white_wool" } },
+            { Pattern.Leaves, new[] { "leaves_oak_opaque" } },
+            { Pattern.Foliage, new[] { "leaves_spruce_opaque" } },
+            { Pattern.Bark, new[] { "log_birch" } },
+            { Pattern.Dirt, new[] { "dirt_podzol_top" } },
+            { Pattern.Prismarine, new[] { "prismarine_bricks" } },
+            { Pattern.Sandstone, new[] { "sandstone_normal" } },
+            { Pattern.Crate, new[] { "woodenbox" } },
+            { Pattern.Tnt, new[] { "tnt_side" } },
+            { Pattern.Cracked, new[] { "stonebrick_cracked" } },
+            { Pattern.Eye, new[] { "dispenser_front_horizontal" } },
+            { Pattern.Glow, new[] { "glowstone_top" } },
+            { Pattern.Console, new[] { "command_block_front" } },
+            { Pattern.Speaker, new[] { "noteblock" } },
+            { Pattern.Slot, new[] { "stonebackground" } },
+            { Pattern.Hay, new[] { "hay_block_side" } }
         };
 
         private static readonly string[] PackSubfolders =
@@ -93,6 +147,7 @@ namespace DepthLab.Editor
             public readonly Dictionary<Material, bool> eligible = new Dictionary<Material, bool>();
             public readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
             public readonly Dictionary<Pattern, float> means = new Dictionary<Pattern, float>();
+            public readonly Dictionary<Pattern, Texture2D> normals = new Dictionary<Pattern, Texture2D>();
             public int created, renderers, meshSwaps, orphans;
         }
 
@@ -133,7 +188,11 @@ namespace DepthLab.Editor
             RequireEditMode();
             ImportProjectPack();
             var pass = new Pass();
-            foreach (Pattern pattern in Patterns) pass.textures[pattern] = PatternTexture(pattern, pass);
+            foreach (Pattern pattern in Patterns)
+            {
+                pass.textures[pattern] = PatternTexture(pattern, pass);
+                pass.normals[pattern] = PackNormalTexture(pattern) ?? NormalTexture(pattern, pass.textures[pattern]);
+            }
             EnsureFolder(MaterialFolder);
             EnsureFolder(MeshFolder);
             foreach (PixelTextureSwitch textureSwitch in LoadedSwitches())
@@ -262,7 +321,7 @@ namespace DepthLab.Editor
             Dictionary<Material, Material> used)
         {
             Material[] materials = renderer.sharedMaterials;
-            bool textured = false, swapped = false;
+            bool textured = false, swapped = false, decal = false;
             for (int i = 0; i < materials.Length; i++)
             {
                 Material current = materials[i];
@@ -283,6 +342,7 @@ namespace DepthLab.Editor
                 {
                     used[flat] = wanted;
                     textured = true;
+                    decal |= Decals.Contains(PatternFor(flat.name));
                 }
                 if (wanted == current) continue;
                 materials[i] = wanted;
@@ -297,8 +357,21 @@ namespace DepthLab.Editor
                 pass.renderers++;
                 changed = true;
             }
-            if (textured && renderer is MeshRenderer) changed |= ApplyBoxMesh(renderer, cube, pass);
+            if (textured && renderer is MeshRenderer)
+                changed |= decal ? RestoreCube(renderer, cube) : ApplyBoxMesh(renderer, cube, pass);
             return changed;
+        }
+
+        /// <summary>A decal shows its picture once per face: give a box-UV cube back its built-in mesh.</summary>
+        private static bool RestoreCube(Renderer renderer, Mesh cube)
+        {
+            var filter = renderer.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null || filter.sharedMesh == cube || !IsPixelBox(filter.sharedMesh))
+                return false;
+            Undo.RecordObject(filter, UndoName);
+            filter.sharedMesh = cube;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
+            return true;
         }
 
         private static bool ApplyBoxMesh(Renderer renderer, Mesh cube, Pass pass)
@@ -306,10 +379,14 @@ namespace DepthLab.Editor
             var filter = renderer.GetComponent<MeshFilter>();
             if (filter == null || filter.sharedMesh == null) return false;
             if (filter.sharedMesh != cube && !IsPixelBox(filter.sharedMesh)) return false;
-            Vector3 scale = renderer.transform.lossyScale;
-            Mesh box = BoxMesh(PixelMeshUtility.QuantizeSize(
-                new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z))), pass);
-            if (filter.sharedMesh == box) return false;
+            // One mesh per placement with world-space UVs (see PixelMeshUtility.CreateWorldBoxMesh). It is stored in
+            // the scene, so moving or deleting the object never leaves an orphaned mesh asset behind.
+            Matrix4x4 placement = renderer.transform.localToWorldMatrix;
+            string name = PixelMeshUtility.WorldMeshName(placement);
+            if (filter.sharedMesh.name == name) return false;
+            Mesh box = PixelMeshUtility.CreateWorldBoxMesh(placement, name);
+            Unwrapping.GenerateSecondaryUVSet(box);
+            pass.meshes[name] = box;
             Undo.RecordObject(filter, UndoName);
             filter.sharedMesh = box;
             PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
@@ -385,18 +462,147 @@ namespace DepthLab.Editor
                 variant.SetTextureScale(property, Vector2.one);
                 variant.SetTextureOffset(property, Vector2.zero);
             }
-            if (variant.HasProperty("_Smoothness")) variant.SetFloat("_Smoothness", pattern == Pattern.Metal ? .25f : .1f);
-            if (pattern != Pattern.Metal && variant.HasProperty("_Metallic"))
-                variant.SetFloat("_Metallic", Mathf.Min(flat.GetFloat("_Metallic"), .2f));
+            SetReflectance(variant, Reflects(pattern, flat.name), pattern);
+            if (pass.normals.TryGetValue(pattern, out Texture2D normal) && normal != null && variant.HasProperty("_BumpMap"))
+            {
+                variant.SetTexture("_BumpMap", normal);
+                variant.SetTextureScale("_BumpMap", Vector2.one);
+                variant.SetTextureOffset("_BumpMap", Vector2.zero);
+                if (variant.HasProperty("_BumpScale")) variant.SetFloat("_BumpScale", 1f);
+                variant.EnableKeyword("_NORMALMAP");
+            }
             if (variant.HasProperty("_BaseColor"))
             {
                 Color source = flat.GetColor("_BaseColor");
-                // Pack art is already coloured: keep only a third of the authored tint so both stay readable.
-                if (pass.packPatterns.Contains(pattern)) SetTint(variant, Color.Lerp(Color.white, source, .35f));
-                else SetTint(variant, MatchedTint(source, pass.means[pattern]));
+                // Pack art is already coloured: keep only a third of the authored tint so both stay readable. Picture
+                // decals keep their own colours; the grey leaves take the full tint (mean-matched).
+                if (GreyPack.Contains(pattern) || !pass.packPatterns.Contains(pattern))
+                    SetTint(variant, MatchedTint(source, pass.means[pattern]));
+                else if (Decals.Contains(pattern) && pattern != Pattern.Crate) SetTint(variant, Color.white);
+                else SetTint(variant, Color.Lerp(Color.white, source, .35f));
+            }
+            if (pattern == Pattern.Glow && variant.HasProperty("_EmissionMap"))
+            {
+                // The glowstone window glows by itself.
+                variant.SetTexture("_EmissionMap", texture);
+                variant.SetColor("_EmissionColor", new Color(.85f, .8f, .7f));
+                variant.EnableKeyword("_EMISSION");
+                variant.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             // Remembers the flat source so a lost switch can be rebuilt; renderers ignore unknown material tags.
             variant.SetOverrideTag(SourceTag, GlobalObjectId.GetGlobalObjectIdSlow(flat).ToString());
+        }
+
+        // Material reflectance is either clearly on or fully off (no half-glossy plastic). Only surfaces that are
+        // reflective in reality reflect: bare metal parts, gold and water. Painted or dull metal ("titanium" panels,
+        // the hub platform and floor) and everything else is matte with highlights and environment reflections off.
+        private static bool Reflects(Pattern pattern, string materialName)
+        {
+            if (pattern == Pattern.Gold || pattern == Pattern.Water) return true;
+            if (pattern != Pattern.Metal) return false;
+            foreach (string keyword in new[] { "metal", "iron", "rail", "trim", "door" })
+                if (materialName.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
+
+        /// <summary>Shared with the final-round pass, which applies the same rule to non-pixel materials.</summary>
+        public static void SetReflectance(Material material, bool reflective, int kind)
+        {
+            SetReflectance(material, reflective, (Pattern)Mathf.Clamp(kind, 0, Patterns.Length - 1));
+        }
+
+        private static void SetReflectance(Material material, bool reflective, Pattern pattern)
+        {
+            bool metal = pattern == Pattern.Metal || pattern == Pattern.Gold;
+            if (material.HasProperty("_Smoothness"))
+                material.SetFloat("_Smoothness", !reflective ? 0f : pattern == Pattern.Water ? .9f : .7f);
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", reflective && metal ? 1f : 0f);
+            if (material.HasProperty("_SpecularHighlights")) material.SetFloat("_SpecularHighlights", reflective ? 1f : 0f);
+            if (material.HasProperty("_EnvironmentReflections"))
+                material.SetFloat("_EnvironmentReflections", reflective ? 1f : 0f);
+            if (reflective)
+            {
+                material.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                material.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
+            else
+            {
+                material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
+        }
+
+        /// <summary>
+        /// Normal map made only from the pattern's own texture: luminance is the height, a wrap-around central
+        /// difference gives the slope. Tangent space, OpenGL convention (green = +V, Unity's), stored linear and
+        /// point-sampled like the colour texture, so the pixel edges stay crisp. Strength 2 keeps the relief subtle.
+        /// </summary>
+        private static Texture2D NormalTexture(Pattern pattern, Texture2D colour)
+        {
+            const float Strength = 2f;
+            string sourcePath = AssetDatabase.GetAssetPath(colour);
+            if (string.IsNullOrEmpty(sourcePath) || !File.Exists(sourcePath)) return null;
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            Color32[] pixels;
+            int width, height;
+            try
+            {
+                if (!ImageConversion.LoadImage(source, File.ReadAllBytes(sourcePath))) return null;
+                width = source.width;
+                height = source.height;
+                pixels = source.GetPixels32();
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+            }
+            var luminance = new float[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++)
+                luminance[i] = (.299f * pixels[i].r + .587f * pixels[i].g + .114f * pixels[i].b) / 255f;
+            var normals = new Color32[pixels.Length];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    float dx = luminance[y * width + (x + 1) % width] - luminance[y * width + (x - 1 + width) % width];
+                    // GetPixels32 rows run bottom-up, so +y is +V (the OpenGL green-up convention).
+                    float dy = luminance[(y + 1) % height * width + x] - luminance[(y - 1 + height) % height * width + x];
+                    Vector3 n = new Vector3(-dx * Strength, -dy * Strength, 1f).normalized;
+                    normals[y * width + x] = new Color32((byte)Mathf.RoundToInt((n.x * .5f + .5f) * 255f),
+                        (byte)Mathf.RoundToInt((n.y * .5f + .5f) * 255f), (byte)Mathf.RoundToInt((n.z * .5f + .5f) * 255f), 255);
+                }
+            string path = TextureFolder + "/Pixel " + pattern + " Normal.png";
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
+            byte[] png;
+            try
+            {
+                texture.SetPixels32(normals);
+                png = ImageConversion.EncodeToPNG(texture);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+            EnsureFolder(TextureFolder);
+            bool changed = !File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(png);
+            if (changed) File.WriteAllBytes(path, png);
+            if (changed || AssetImporter.GetAtPath(path) == null)
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.NormalMap || importer.filterMode != FilterMode.Point ||
+                importer.textureCompression != TextureImporterCompression.Uncompressed || importer.maxTextureSize != 64 ||
+                importer.wrapMode != TextureWrapMode.Repeat)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = true;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.anisoLevel = 1;
+                importer.maxTextureSize = 64;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static void SetTint(Material variant, Color tint)
@@ -541,7 +747,8 @@ namespace DepthLab.Editor
 
         private static bool IsPixelBox(Mesh mesh)
         {
-            return AssetDatabase.GetAssetPath(mesh).StartsWith(MeshFolder + "/", StringComparison.Ordinal);
+            return mesh.name.StartsWith(PixelMeshUtility.WorldPrefix, StringComparison.Ordinal) ||
+                AssetDatabase.GetAssetPath(mesh).StartsWith(MeshFolder + "/", StringComparison.Ordinal);
         }
 
         private static Pattern PatternFor(string materialName)
@@ -563,7 +770,84 @@ namespace DepthLab.Editor
             if (AssetDatabase.LoadAssetAtPath<Texture2D>(packPath) == null) return procedural;
             ConfigureImporter(packPath);
             pass.packPatterns.Add(pattern);
+            if (GreyPack.Contains(pattern)) pass.means[pattern] = MeanGrey(packPath, pass.means[pattern]);
             return AssetDatabase.LoadAssetAtPath<Texture2D>(packPath);
+        }
+
+        private static float MeanGrey(string path, float fallback)
+        {
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!ImageConversion.LoadImage(source, File.ReadAllBytes(path))) return fallback;
+                Color32[] pixels = source.GetPixels32();
+                double sum = 0;
+                foreach (Color32 pixel in pixels) sum += (.299 * pixel.r + .587 * pixel.g + .114 * pixel.b) / 255.0;
+                return pixels.Length == 0 ? fallback : Mathf.Max(.05f, (float)(sum / pixels.Length));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+            }
+        }
+
+        /// <summary>
+        /// The pack's own normal map for a pattern (stone_n, planks_oak_n), first frame, green flipped from the pack's
+        /// DirectX convention to Unity's OpenGL one (measured on stonebrick_n: its green runs against the colour
+        /// texture's vertical brightness gradient). Null when the pack has none.
+        /// </summary>
+        private static Texture2D PackNormalTexture(Pattern pattern)
+        {
+            if (!PackNormals.TryGetValue(pattern, out string stem)) return null;
+            string root = Path.Combine(Directory.GetParent(Application.dataPath).FullName, ProjectPackFolder);
+            if (!Directory.Exists(root)) return null;
+            string file = Path.Combine(PackBlocksFolder(root), stem + ".png");
+            if (!File.Exists(file)) return null;
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            Color32[] pixels;
+            int size;
+            try
+            {
+                if (!ImageConversion.LoadImage(source, File.ReadAllBytes(file))) return null;
+                pixels = FirstFrame(source, out size, PackMaxSize);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+            }
+            for (int i = 0; i < pixels.Length; i++) pixels[i].g = (byte)(255 - pixels[i].g);
+            string path = PackFolder + "/" + pattern + " Normal.png";
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false, true);
+            byte[] png;
+            try
+            {
+                texture.SetPixels32(pixels);
+                png = ImageConversion.EncodeToPNG(texture);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+            EnsureFolder(PackFolder);
+            bool changed = !File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(png);
+            if (changed) File.WriteAllBytes(path, png);
+            if (changed || AssetImporter.GetAtPath(path) == null)
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.NormalMap || importer.filterMode != FilterMode.Point ||
+                importer.textureCompression != TextureImporterCompression.Uncompressed || importer.maxTextureSize != 64)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.filterMode = FilterMode.Point;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = true;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.anisoLevel = 1;
+                importer.maxTextureSize = 64;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static Texture2D WritePixelTexture(string folder, string name, Color32[] pixels, int size)
@@ -632,7 +916,7 @@ namespace DepthLab.Editor
             try
             {
                 if (!ImageConversion.LoadImage(source, File.ReadAllBytes(file))) return false;
-                Color32[] pixels = FirstFrame(source, out int size);
+                Color32[] pixels = FirstFrame(source, out int size, Decals.Contains(pattern) ? 64 : PackMaxSize);
                 WritePixelTexture(PackFolder, pattern.ToString(), pixels, size);
                 return true;
             }
@@ -642,11 +926,11 @@ namespace DepthLab.Editor
             }
         }
 
-        private static Color32[] FirstFrame(Texture2D source, out int size)
+        private static Color32[] FirstFrame(Texture2D source, out int size, int maxSize)
         {
             int width = source.width, height = source.height, side = Mathf.Min(width, height);
             Color32[] pixels = source.GetPixels32();
-            size = Mathf.Min(side, PackMaxSize);
+            size = Mathf.Min(side, maxSize);
             var frame = new Color32[size * size];
             // GetPixels32 runs bottom-up, so an animation strip's first frame (its top square) starts at height - side.
             int top = height - side;

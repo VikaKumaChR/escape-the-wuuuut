@@ -17,6 +17,7 @@ namespace DepthLab.Absurd
         public XRRayInteractor Interactor;
         public IAbsurdHolder Holder;
         public FishingRod Rod;
+        public AbsurdRifle Rifle;
 
         public bool TriggerDown, TriggerPressed, TriggerReleased;
         /// <summary>The current trigger press was used by a click or capture; the rod ignores it until release.</summary>

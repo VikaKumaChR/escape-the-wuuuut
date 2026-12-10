@@ -1,0 +1,12 @@
+GNU Unifont 18.0.02 (unifont-18.0.02.otf)
+Source: https://unifoundry.com/pub/unifont/unifont-18.0.02/font-builds/unifont-18.0.02.otf
+Project: https://unifoundry.com/unifont/
+
+Copyright (C) 1998-2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver,
+David Corbett, Aella Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al.
+
+Dual license, as stated in the font's own name table:
+  - SIL Open Font License, version 1.1 (https://scripts.sil.org/OFL), and
+  - GNU GPL version 2 or later with the GNU Font Embedding Exception (https://gnu.org/licenses/gpl.html).
+
+Used here, unmodified, for the Chinese UI text (LocalizationSettings.chineseFont).

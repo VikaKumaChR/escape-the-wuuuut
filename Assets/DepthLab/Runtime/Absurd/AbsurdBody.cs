@@ -8,7 +8,7 @@ namespace DepthLab.Absurd
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
-    public sealed class AbsurdBody : MonoBehaviour, IAbsurdResettable, IAbsurdFreezable
+    public sealed class AbsurdBody : MonoBehaviour, IAbsurdResettable, IAbsurdFreezable, IAbsurdShootable
     {
         public AbsurdAnnex annex;
         public string id = "prop";
@@ -21,11 +21,17 @@ namespace DepthLab.Absurd
         public bool grabBeforeCatch = true;
         [Tooltip("Hooking it plays the boot joke and it slips off the line.")]
         public bool decoy;
+        [Tooltip("Drifts in the air (AbsurdFloat) until it is hooked or shot; from then on it falls like any prop. " +
+            "A reset floats it again.")]
+        public bool floatsUntilHooked;
 
         private Vector3 authoredPosition, authoredScale, stashedVelocity, stashedAngular;
         private Quaternion authoredRotation = Quaternion.identity;
-        private bool initialized, frozen, dangling, ignoringPlayer, hasStash, pendingImpact;
+        private bool initialized, frozen, dangling, ignoringPlayer, hasStash, pendingImpact, floating;
         private float lastThud;
+
+        /// <summary>True while it still drifts where it was authored (not yet hooked, shot or dropped).</summary>
+        public bool Floating => floating;
 
         public Rigidbody Body { get; private set; }
         public BoxCollider Box { get; private set; }
@@ -90,10 +96,11 @@ namespace DepthLab.Absurd
             authoredPosition = transform.localPosition;
             authoredRotation = transform.localRotation;
             authoredScale = transform.localScale;
+            floating = floatsUntilHooked;
             Body.mass = authoredMass;
             Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
-            Body.isKinematic = authoredKinematic;
+            Body.isKinematic = authoredKinematic || floating;
         }
 
         /// <summary>Takes the prop out of the simulation: kinematic, collider off, moved by its owner each frame.</summary>
@@ -101,6 +108,7 @@ namespace DepthLab.Absurd
         {
             Initialize();
             IgnorePlayer(false);
+            floating = false;
             Owner = owner;
             dangling = false;
             pendingImpact = false;
@@ -144,6 +152,18 @@ namespace DepthLab.Absurd
         internal void MarkCaught()
         {
             Caught = true;
+        }
+
+        /// <summary>A shot knocks a floating part out of the air; held or locked props only take the rifle's impulse.</summary>
+        public void Shot(Vector3 point, Vector3 direction, AbsurdPointer pointer)
+        {
+            Initialize();
+            if (!floating || Held || Locked) return;
+            floating = false;
+            ApplyKinematic();
+            Body.interpolation = RigidbodyInterpolation.Interpolate;
+            pendingImpact = true;
+            if (annex != null) annex.Log(new AbsurdEvent("knocked_down", id));
         }
 
         public void SetScaleRatio(float ratio)
@@ -196,7 +216,8 @@ namespace DepthLab.Absurd
             Body.mass = authoredMass;
             Box.enabled = true;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
-            Body.isKinematic = authoredKinematic;
+            floating = floatsUntilHooked;
+            Body.isKinematic = authoredKinematic || floating;
             lastThud = 0f;
         }
 
@@ -228,7 +249,7 @@ namespace DepthLab.Absurd
 
         private void ApplyKinematic()
         {
-            bool kinematic = authoredKinematic || Held || frozen || Locked;
+            bool kinematic = authoredKinematic || floating || Held || frozen || Locked;
             if (kinematic == Body.isKinematic) return;
             if (kinematic) StopMotion();
             Body.isKinematic = kinematic;

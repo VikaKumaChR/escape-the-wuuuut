@@ -1,0 +1,74 @@
+source,target,method
+Sounds/Hitdown.ogg,Assets/DepthLab/Audio/Sounds/Hitdown.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/Hurt01.ogg,Assets/DepthLab/Audio/Sounds/Hurt01.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/Machinegun02.ogg,Assets/DepthLab/Audio/Sounds/Machinegun02.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/Succession.ogg,Assets/DepthLab/Audio/Sounds/Succession.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/abirj01a.ogg,Assets/DepthLab/Audio/Sounds/abirj01a.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/abirj01b.ogg,Assets/DepthLab/Audio/Sounds/abirj01b.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/abirj01c.ogg,Assets/DepthLab/Audio/Sounds/abirj01c.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/abirm01a.ogg,Assets/DepthLab/Audio/Sounds/abirm01a.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/atra01c.ogg,Assets/DepthLab/Audio/Sounds/atra01c.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/atra01d.ogg,Assets/DepthLab/Audio/Sounds/atra01d.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/atra01e.ogg,Assets/DepthLab/Audio/Sounds/atra01e.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/atra01f.ogg,Assets/DepthLab/Audio/Sounds/atra01f.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/aurb01a.ogg,Assets/DepthLab/Audio/Sounds/aurb01a.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/aurb01b.ogg,Assets/DepthLab/Audio/Sounds/aurb01b.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/button.wav,Assets/DepthLab/Audio/Sounds/button.wav,copied
+Sounds/checkbox.wav,Assets/DepthLab/Audio/Sounds/checkbox.wav,copied
+Sounds/clickbutton.ogg,Assets/DepthLab/Audio/Sounds/clickbutton.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/explosion01.ogg,Assets/DepthLab/Audio/Sounds/explosion01.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/explosion02.ogg,Assets/DepthLab/Audio/Sounds/explosion02.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/explosion03.ogg,Assets/DepthLab/Audio/Sounds/explosion03.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/failed.ogg,Assets/DepthLab/Audio/Sounds/failed.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/gamecreated.wav,Assets/DepthLab/Audio/Sounds/gamecreated.wav,copied
+Sounds/gbroamba.ogg,Assets/DepthLab/Audio/Sounds/gbroamba.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/igimob.ogg,Assets/DepthLab/Audio/Sounds/igimob.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/igimof.ogg,Assets/DepthLab/Audio/Sounds/igimof.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/machinegun.ogg,Assets/DepthLab/Audio/Sounds/machinegun.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/rifle_fire.wav,Assets/DepthLab/Audio/Sounds/rifle_fire.wav,copied
+Sounds/tank_idle.wav,Assets/DepthLab/Audio/Sounds/tank_idle.wav,copied
+Sounds/tank_start.wav,Assets/DepthLab/Audio/Sounds/tank_start.wav,copied
+Sounds/tank_stop.wav,Assets/DepthLab/Audio/Sounds/tank_stop.wav,copied
+Sounds/utext.ogg,Assets/DepthLab/Audio/Sounds/utext.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/vgendiea.ogg,Assets/DepthLab/Audio/Sounds/vgendiea.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Texture/minecraft/sounds/random/explode1.ogg,Assets/DepthLab/Audio/Minecraft/random_explode1.ogg,copied
+Texture/minecraft/sounds/random/explode2.ogg,Assets/DepthLab/Audio/Minecraft/random_explode2.ogg,copied
+Texture/minecraft/sounds/random/explode3.ogg,Assets/DepthLab/Audio/Minecraft/random_explode3.ogg,copied
+Texture/minecraft/sounds/random/explode4.ogg,Assets/DepthLab/Audio/Minecraft/random_explode4.ogg,copied
+Texture/minecraft/sounds/random/fuse.ogg,Assets/DepthLab/Audio/Minecraft/random_fuse.ogg,copied
+Texture/minecraft/sounds/random/bow.ogg,Assets/DepthLab/Audio/Minecraft/random_bow.ogg,copied
+Texture/minecraft/sounds/random/click.ogg,Assets/DepthLab/Audio/Minecraft/random_click.ogg,copied
+Texture/minecraft/sounds/random/orb.ogg,Assets/DepthLab/Audio/Minecraft/random_orb.ogg,copied
+Texture/minecraft/sounds/random/lever.ogg,Assets/DepthLab/Audio/Minecraft/random_lever.ogg,copied
+Texture/minecraft/sounds/damage/hit1.ogg,Assets/DepthLab/Audio/Minecraft/damage_hit1.ogg,copied
+Texture/minecraft/sounds/damage/hit2.ogg,Assets/DepthLab/Audio/Minecraft/damage_hit2.ogg,copied
+Texture/minecraft/sounds/damage/hit3.ogg,Assets/DepthLab/Audio/Minecraft/damage_hit3.ogg,copied
+Texture/minecraft/sounds/damage/fallsmall.ogg,Assets/DepthLab/Audio/Minecraft/damage_fallsmall.ogg,copied
+Texture/minecraft/sounds/damage/fallbig.ogg,Assets/DepthLab/Audio/Minecraft/damage_fallbig.ogg,copied
+Texture/minecraft/sounds/liquid/splash.ogg,Assets/DepthLab/Audio/Minecraft/liquid_splash.ogg,copied
+Texture/minecraft/sounds/note/bass.ogg,Assets/DepthLab/Audio/Minecraft/note_bass.ogg,copied
+Texture/minecraft/sounds/note/pling.ogg,Assets/DepthLab/Audio/Minecraft/note_pling.ogg,copied
+Texture/minecraft/sounds/mob/villager/haggle1.ogg,Assets/DepthLab/Audio/Minecraft/mob_villager_haggle1.ogg,copied
+Texture/minecraft/sounds/mob/villager/haggle2.ogg,Assets/DepthLab/Audio/Minecraft/mob_villager_haggle2.ogg,copied
+Texture/minecraft/sounds/mob/villager/haggle3.ogg,Assets/DepthLab/Audio/Minecraft/mob_villager_haggle3.ogg,copied
+Texture/minecraft/sounds/ambient/cave/cave1.ogg,Assets/DepthLab/Audio/Minecraft/ambient_cave_cave1.ogg,copied
+Texture/minecraft/sounds/ambient/cave/cave3.ogg,Assets/DepthLab/Audio/Minecraft/ambient_cave_cave3.ogg,copied
+Texture/minecraft/sounds/ambient/cave/cave7.ogg,Assets/DepthLab/Audio/Minecraft/ambient_cave_cave7.ogg,copied
+Texture/minecraft/sounds/ambient/cave/cave11.ogg,Assets/DepthLab/Audio/Minecraft/ambient_cave_cave11.ogg,copied
+Texture/minecraft/sounds/fire/ignite.ogg,Assets/DepthLab/Audio/Minecraft/fire_ignite.ogg,copied
+Texture/minecraft/sounds/ambient/weather/thunder1.ogg,Assets/DepthLab/Audio/Minecraft/ambient_weather_thunder1.ogg,copied
+Texture/minecraft/sounds/ambient/weather/thunder3.ogg,Assets/DepthLab/Audio/Minecraft/ambient_weather_thunder3.ogg,copied
+Texture/minecraft/sounds/liquid/splash1.ogg,Assets/DepthLab/Audio/Minecraft/liquid_splash1.ogg,copied
+Texture/minecraft/sounds/liquid/splash2.ogg,Assets/DepthLab/Audio/Minecraft/liquid_splash2.ogg,copied
+Texture/minecraft/textures/gui/widgets.png,Assets/DepthLab/Minecraft/Final/widgets.png,copied
+Texture/minecraft/textures/particle/particles.png,Assets/DepthLab/Minecraft/Final/particles.png,copied
+Texture/minecraft/textures/font/ascii.png,Assets/DepthLab/Minecraft/Final/ascii.png,copied
+Texture/minecraft/textures/blocks/redstone_lamp_on.png,Assets/DepthLab/Minecraft/Final/redstone_lamp_on.png,copied
+Texture/minecraft/textures/blocks/redstone_lamp_off.png,Assets/DepthLab/Minecraft/Final/redstone_lamp_off.png,copied
+Texture/minecraft/textures/blocks/alt doors/altdoortop2.png,Assets/DepthLab/Minecraft/Final/altdoortop2.png,copied
+Texture/minecraft/textures/blocks/alt doors/altdoorbottom2.png,Assets/DepthLab/Minecraft/Final/altdoorbottom2.png,copied
+Texture/minecraft/textures/blocks/waterlily.png,Assets/DepthLab/Minecraft/Final/waterlily.png,copied
+Texture/minecraft/textures/blocks/reeds.png,Assets/DepthLab/Minecraft/Final/reeds.png,copied
+Texture/minecraft/textures/blocks/cobblestone_mossy.png,Assets/DepthLab/Minecraft/Final/cobblestone_mossy.png,copied
+Texture/minecraft/textures/blocks/sand.png,Assets/DepthLab/Minecraft/Final/sand.png,copied
+Texture/minecraft/textures/misc/vignette.png,Assets/DepthLab/Minecraft/Final/vignette.png,copied

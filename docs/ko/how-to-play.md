@@ -9,7 +9,7 @@
 
 ## ▶️ 시작하기
 
-1. **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`** 씬을 엽니다(*Build Settings*의 첫 번째 씬입니다).
+1. **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`** 씬을 엽니다(*Build Settings*의 첫 번째 씬입니다). 에디터가 빈 *Untitled* 씬으로 시작하면 이 씬이 자동으로 열립니다. 끄려면 **Twisted Space › Open Playable Demo On Startup**의 체크를 해제하세요.
 2. **▶ Play**를 누른 뒤 **Game 뷰 안을 한 번 클릭**하세요. Game 뷰에 포커스가 있을 때만 입력이 전달됩니다.
 3. 메인 메뉴에서 7단계 연습인 **조작 튜토리얼**을 고르거나, 첫 번째 실험실을 바로 시작합니다.
 4. 언제든 **L**을 누르면 언어가 **English → 한국어 → 中文** 순으로 바뀝니다. 선택한 언어는 저장됩니다.

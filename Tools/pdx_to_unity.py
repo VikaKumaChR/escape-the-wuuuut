@@ -8,6 +8,9 @@ Unity then builds meshes, materials and prefabs with DEPTHLAB > Reference Models
     python Tools/pdx_to_unity.py [--models Models] [--out Assets/DepthLab/ReferenceModels]
 
 Only static geometry is converted (bind pose): .anim files and "Collision" parts are skipped. Needs numpy and Pillow.
+
+For the human models (--skinned) the skeleton and skin weights are also written to <out>/Skins/<model>.bytes
+("DLSK" layout read by DepthLab.Models.ReferenceModelSkin), so Unity can pose them in code; no .anim is used.
 """
 import argparse
 import os
@@ -22,6 +25,8 @@ FOLDER_META = ("fileFormatVersion: 2\nguid: {}\nfolderAsset: yes\nDefaultImporte
                "  userData: \n  assetBundleName: \n  assetBundleVariant: \n")
 # Clausewitz models are Y-up and face -Z. Negating x and z turns them 180 degrees about Y (winding unchanged) to face +Z.
 TURN = np.array([-1, 1, -1], np.float32)
+# Diffuse maps no mesh names but a builder uses as an alternative uniform (the marines wear their own).
+EXTRA_TEXTURES = ["tno_ENG_marine_diffuse"]
 
 
 def parse(path):
@@ -95,6 +100,90 @@ def mesh_parts(path):
     return parts
 
 
+def bone_matrix(tx):
+    """A Clausewitz bone "tx" (3x4, column-major) is the bone's inverse bind matrix; returns it as 4x4."""
+    tx = np.asarray(tx, np.float64)
+    matrix = np.eye(4)
+    for column in range(4):
+        matrix[:3, column] = tx[3 * column:3 * column + 3]
+    return matrix
+
+
+def skin_data(path):
+    """Skeleton and per-vertex weights of a skinned .mesh, in the same vertex order as mesh_parts(), or None."""
+    def find(node, name):
+        for child in node["children"]:
+            if child["name"] == name:
+                yield child
+            else:
+                yield from find(child, name)
+
+    root = parse(path)
+    skeleton = next(find(root, "skeleton"), None)
+    if skeleton is None:
+        return None
+    bones = []
+    for bone in skeleton["children"]:
+        props = bone["props"]
+        bones.append({
+            "name": bone["name"],
+            "index": int(props["ix"][0]),
+            "parent": int(props["pa"][0]) if "pa" in props else -1,
+            "inverse_bind": bone_matrix(props["tx"]),
+        })
+    bones.sort(key=lambda b: b["index"])
+    if [b["index"] for b in bones] != list(range(len(bones))):
+        raise ValueError("bone indices are not 0..n-1 in " + path)
+    indices, weights = [], []
+    for mesh in find(root, "mesh"):
+        material = next((child for child in mesh["children"] if child["name"] == "material"), None)
+        if material is None or material["props"].get("shader") == "Collision":
+            continue
+        count = len(mesh["props"]["p"]) // 3
+        skin = next((child for child in mesh["children"] if child["name"] == "skin"), None)
+        if skin is None:
+            ix = np.zeros((count, 4), np.int32)
+            w = np.zeros((count, 4), np.float32)
+            w[:, 0] = 1
+        else:
+            per = int(skin["props"]["bones"][0])
+            ix = skin["props"]["ix"].reshape(-1, per).astype(np.int32)
+            w = skin["props"]["w"].reshape(-1, per).astype(np.float32)
+            if per < 4:
+                ix = np.pad(ix, ((0, 0), (0, 4 - per)), constant_values=-1)
+                w = np.pad(w, ((0, 0), (0, 4 - per)))
+            ix, w = ix[:, :4], w[:, :4]
+            w = np.where(ix < 0, 0, w)
+            ix = np.where(ix < 0, 0, ix)
+            total = w.sum(axis=1, keepdims=True)
+            w = np.where(total > 0, w / np.maximum(total, 1e-8), np.array([1, 0, 0, 0], np.float32))
+        if len(ix) != count:
+            raise ValueError("skin does not match the vertex count in " + path)
+        indices.append(ix)
+        weights.append(w)
+    if not indices:
+        return None
+    return {"bones": bones, "indices": np.concatenate(indices), "weights": np.concatenate(weights)}
+
+
+def encode_skin(skin):
+    """DLSK v1: bones (name, parent, Unity-space inverse bind 4x4 row-major), then 4 bone indices + 4 weights per vertex."""
+    turn = np.diag([-1.0, 1.0, -1.0, 1.0])  # the same 180-degree turn about Y as the positions (self-inverse)
+    data = bytearray(b"DLSK") + struct.pack("<ii", 1, len(skin["bones"]))
+    for bone in skin["bones"]:
+        name = bone["name"].encode("utf-8")
+        matrix = turn @ bone["inverse_bind"] @ turn
+        data += struct.pack("<i", len(name)) + name + struct.pack("<i", bone["parent"])
+        data += matrix.astype("<f4").tobytes(order="C")
+    indices, weights = skin["indices"], skin["weights"]
+    if indices.max() >= len(skin["bones"]):
+        raise ValueError("bone index out of range")
+    data += struct.pack("<i", len(indices))
+    for row_indices, row_weights in zip(indices.astype("<i4"), weights.astype("<f4")):
+        data += row_indices.tobytes() + row_weights.tobytes()
+    return bytes(data)
+
+
 def encode(parts, path):
     data = bytearray(b"DLRM") + struct.pack("<ii", 1, len(parts))
     for part in parts:
@@ -131,11 +220,15 @@ def main():
     parser.add_argument("--models", default=os.path.join(ROOT, "Models"), help="folder with .mesh and .dds files")
     parser.add_argument("--out", default=os.path.join(ROOT, "Assets", "DepthLab", "ReferenceModels"))
     parser.add_argument("--max-texture", type=int, default=1024, help="longest texture side in pixels")
+    parser.add_argument("--skinned", default="AGL_militia_infantry,TAI_militia_infantry",
+                        help="comma-separated models whose skeleton and skin weights are also written")
     args = parser.parse_args()
 
     mesh_folder = os.path.join(args.out, "Meshes")
     texture_folder = os.path.join(args.out, "Textures")
-    for folder in (args.out, mesh_folder, texture_folder):
+    skin_folder = os.path.join(args.out, "Skins")
+    skinned = {name.strip().lower() for name in args.skinned.split(",") if name.strip()}
+    for folder in (args.out, mesh_folder, texture_folder) + ((skin_folder,) if skinned else ()):
         ensure_folder(folder)
     files = {}
     for folder, _, names in os.walk(args.models):
@@ -155,9 +248,28 @@ def main():
         write_meta(target)
         textures.update(part["texture"] for part in parts)
         print("mesh    %-40s parts=%d vertices=%d" % (model, len(parts), sum(len(p["positions"]) for p in parts)))
+        if model.lower() in skinned:
+            skin = skin_data(path)
+            if skin is None or len(skin["indices"]) != sum(len(p["positions"]) for p in parts):
+                print("skin    %-40s skipped (no skeleton or vertex mismatch)" % model)
+            else:
+                target = os.path.join(skin_folder, model + ".bytes")
+                with open(target, "wb") as handle:
+                    handle.write(encode_skin(skin))
+                write_meta(target)
+                print("skin    %-40s bones=%d" % (model, len(skin["bones"])))
 
+    # Skins with no mesh of their own (another uniform for the same body) are converted too.
+    textures.update(EXTRA_TEXTURES)
     for stem in sorted(textures):
         source = files.get(stem.lower() + ".dds")
+        if source is None:
+            # A diffuse shipped only as a camouflage variant (Type20_CHI_diffuse for Type20_diffuse): use that.
+            prefix = stem.lower()[:-len("_diffuse")] + "_" if stem.lower().endswith("_diffuse") else None
+            variants = sorted(k for k in files if prefix and k.startswith(prefix) and k.endswith("_diffuse.dds"))
+            if variants:
+                source = files[variants[0]]
+                print("texture %s.dds not found, using variant %s" % (stem, variants[0]))
         if source is None:
             print("texture %s.dds not found" % stem)
             continue

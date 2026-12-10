@@ -28,6 +28,8 @@ namespace DepthLab
         public UnityEngine.UI.Button playSelectedButton, tutorialNextButton, nextChapterButton;
         public AudioSource effectsAudio, musicAudio;
         public AudioClip hoverSound, confirmSound;
+        [Tooltip("Played once when a lab or the annex is cleared.")]
+        public AudioClip successSound;
         public Transform[] previews;
         public bool showChapterPreviews = true;
         public DepthLabHolographicGraphic detailIllustration;
@@ -162,6 +164,8 @@ namespace DepthLab
                     DepthLabProgress.Reset(); ShowPage(settingsPage); RefreshProgress(); break;
                 case LabAction.Defaults: settingsView.Defaults(); break;
                 case LabAction.Final: ShowFinal(); break;
+                // The headset has no L key: the menu button cycles English → 한국어 → 中文 like L does on desktop.
+                case LabAction.Language: Loc.Cycle(); break;
             }
         }
 
@@ -335,6 +339,7 @@ namespace DepthLab
                 mistakes = Mistakes, hints = Hints, retries = Retries };
             IsPlaying = false;
             DepthLabProgress.Complete(ActiveChapter, run);
+            PlaySuccess();
             input.MovementEnabled = false;
             chapters[ActiveChapter].SetPaused(true);
             hud.SetActive(false);
@@ -472,6 +477,11 @@ namespace DepthLab
             menuCanvas.SetPositionAndRotation(Head.position + forward * 2.8f, Quaternion.LookRotation(forward));
         }
         public void SetTooltip(string text) { tooltipText.text = Loc.T(text); }
+        /// <summary>The clear jingle (labs and the annex). Plain 2D one-shot on the effects source.</summary>
+        public void PlaySuccess()
+        {
+            if (effectsAudio != null && successSound != null) effectsAudio.PlayOneShot(successSound, settings.sfx);
+        }
         public void PlaySound(bool confirm)
         {
             if (effectsAudio != null) effectsAudio.PlayOneShot(confirm ? confirmSound : hoverSound, settings.sfx);

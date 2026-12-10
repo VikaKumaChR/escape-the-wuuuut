@@ -62,7 +62,7 @@ namespace DepthLab.Absurd
             holder = pointer;
             pointer.Holder = this;
             pointer.Haptic(.3f, .05f);
-            if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Click, center, .6f);
+            if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Pickup, center, .8f);
             Log("grab", pointer, null);
             annex.OnGrabbed(prop);
         }

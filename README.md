@@ -19,7 +19,7 @@
 You walk through four short laboratories. Each one turns a depth cue your brain relies on into a hands-on puzzle — and then shows you how that cue can be fooled.
 
 > [!NOTE]
-> The current build is a **desktop preview** (keyboard + mouse in the Unity editor). The VR interaction is implemented, but an XR loader still has to be installed — that is the first item on the [roadmap](#roadmap).
+> The game runs as a **desktop preview** (keyboard + mouse in the Unity editor) and, since 2026-12-10, builds as a **Meta Quest 3 APK** (OpenXR, Android). First played on a Quest 3 the same day; the APK is attached to each [GitHub release](https://github.com/VikaKumaChR/escape-the-wuuuut/releases).
 
 ## ✨ Highlights
 
@@ -88,19 +88,20 @@ The main screens in all three languages, captured in Unity with *Tools › Disto
    git clone https://github.com/VikaKumaChR/escape-the-wuuuut.git
    ```
 3. Unity Hub › **Add › Add project from disk** and open the folder. The first import takes a few minutes.
-4. Open **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`**, press **▶ Play**, then click inside the **Game** view.
+4. Unity opens **`Assets/TwistedSpace/Demo/Scenes/ParallaxChamber.unity`** by itself (if you still see an empty *Untitled* scene, double-click it in the Project window). Press **▶ Play**, then click inside the **Game** view.
 5. Press <kbd>L</kbd> to cycle **English → 한국어 → 中文**.
 
 ## 🎮 Controls
 
-| Action | Desktop preview | VR (after XR setup) |
+| Action | Desktop preview | Meta Quest 3 |
 |---|---|---|
 | Look around | Hold <kbd>RMB</kbd> + move the mouse | Turn your head |
-| Move / turn | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Q</kbd><kbd>E</kbd> | Left / right thumbstick |
+| Move / turn (also in the hub) | <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Q</kbd><kbd>E</kbd> | Left stick / right stick (snap 30°) |
 | Press buttons | <kbd>LMB</kbd> click | Ray + trigger |
-| Grab, move, drop | Hold <kbd>LMB</kbd> on a colored object · scroll wheel = depth | Grip |
+| Grab, move, drop | Hold <kbd>LMB</kbd> on a colored object · scroll wheel = depth | Point the ray (or touch the object) + hold Grip |
+| Fishing rod | Hold <kbd>LMB</kbd> to charge, release to cast · wheel / <kbd>Space</kbd> reels · <kbd>F</kbd> drops | Hold trigger to charge (the buzz grows), release to cast; a swing adds power · twist the wrist or hold A/X to reel · B/Y drops |
 | Pause | <kbd>Esc</kbd> | Left menu button |
-| Unstuck / language | <kbd>R</kbd> / <kbd>L</kbd> | — |
+| Unstuck / language | <kbd>R</kbd> / <kbd>L</kbd> or **LANGUAGE** on the main menu | — / **LANGUAGE** on the main menu |
 
 ## 🧭 Game flow
 
@@ -160,16 +161,16 @@ docs/                 bilingual documentation (en/, ko/), glossary, images
 ## 🌐 Languages
 
 Every player-facing string — menus, HUD, tutorial, chapter goals, hints and Nova's lines — is available in **English, Korean and Chinese**.
-Chinese stays the source text, so nothing in the scenes had to change. Korean text renders through a dynamic fallback built from the bundled Noto Sans CJK font.
+Chinese stays the source text, so nothing in the scenes had to change. Korean text renders in **Batang**, loaded at runtime from the fonts installed in Windows (it is not part of this repository); without Batang it falls back to the bundled Noto Sans CJK.
 How it works and how to edit translations: **[Localization guide](docs/en/localization.md)**.
 
 ## ⚠️ Known issues
 
-- **No XR loader yet** — OpenXR / XR Management are not installed, so the build runs as a desktop preview.
+- **Quest build** — OpenXR (Meta Quest support, Touch controller profiles) is set up for Android only; the desktop preview keeps no XR loader. Head tracking, rays and menus were checked on a Quest 3; the full playtest checklist and 72 fps are still open. If adb does not see the headset, copy the APK to its Download folder and install it with a file manager (see the [Quest section](docs/en/final-round.md#-build-and-install-on-meta-quest-3)).
 - **Windows path length** — a deeply nested project folder breaks some editor windows (Input Actions editor, Render Pipeline Converter). Use a short path.
 - **Pre-existing test failures** — EditMode 172/195 and PlayMode 19/61 pass. Every failure already happens on the original import (verified by running both suites before and after the localization); see T12 and T19 in the [dev plan](docs/en/dev-plan.md).
 - **Unity Cloud link** — the project is still linked to the original author's Unity Cloud project, which logs a harmless 403 on startup.
-- **No comfort vignette** during VR locomotion yet.
+- A **comfort vignette** (the pack's `misc/vignette`) darkens the view edge during VR stick locomotion; there is no settings toggle for it yet.
 - Hierarchy object names stay in Chinese on purpose (scripts look them up by name); see the [glossary](docs/glossary.md).
 
 <a id="roadmap"></a>
@@ -194,6 +195,7 @@ Full backlog, risks and the teammate review checklist: **[Development plan](docs
 | Development plan | [dev-plan.md](docs/en/dev-plan.md) | [dev-plan.md](docs/ko/dev-plan.md) |
 | Localization | [localization.md](docs/en/localization.md) | [localization.md](docs/ko/localization.md) |
 | Absurd Annex (pixel textures, puzzles, telemetry) | [absurd-annex.md](docs/en/absurd-annex.md) | [absurd-annex.md](docs/ko/absurd-annex.md) |
+| Final round (asset rules, UI style, audio map, headset checklist) | [final-round.md](docs/en/final-round.md) | [final-round.md](docs/ko/final-round.md) |
 | Twisted Space setup (prototype) | [twisted-space-setup.md](docs/en/twisted-space-setup.md) | [twisted-space-setup.md](docs/ko/twisted-space-setup.md) |
 | Twisted Space demo guide (prototype) | [twisted-space-demo-guide.md](docs/en/twisted-space-demo-guide.md) | [twisted-space-demo-guide.md](docs/ko/twisted-space-demo-guide.md) |
 | Glossary (中文 · EN · 한국어) | [glossary.md](docs/glossary.md) | |
@@ -203,6 +205,7 @@ Full backlog, risks and the teammate review checklist: **[Development plan](docs
 - **Art** — PNG textures, icons and the opening key art were procedurally authored for this project ([credits](Assets/TwistedSpace/Demo/Art/CREDITS.txt)).
 - **Absurd Annex art** — Minecraft block textures from the project's `Texture/minecraft` pack (copied to `Assets/DepthLab/Minecraft`), and the mobile-suit, tank, soldier and weapon models from the project's `Models` folder (converted to `Assets/DepthLab/ReferenceModels` by `Tools/pdx_to_unity.py`).
 - **Font** — Noto Sans CJK SC Medium, © Google / Adobe, [SIL Open Font License 1.1](Assets/TwistedSpace/Demo/Fonts/OFL.txt).
+- **Korean font** — Batang (바탕), a Windows system font, read from the installed fonts at runtime; it is not distributed with this repository.
 - **Audio** — procedurally generated in the project (`Assets/DepthLab/Generated`).
 - **Unity packages** — URP, XR Interaction Toolkit (including the XR Device Simulator sample), Input System, TextMeshPro.
 - **Team** — roles and meeting notes live in the team's Notion workspace.

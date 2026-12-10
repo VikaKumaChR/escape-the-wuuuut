@@ -2,12 +2,24 @@ using UnityEngine;
 
 namespace DepthLab.Absurd
 {
-    public enum SfxKind { Thud, Click, Whoosh, Tick, Plop, Chime, Buzz, Quack }
+    /// <summary>Game events with a sound. The first eight also have a procedural fallback; keep the order (CSV-free).</summary>
+    public enum SfxKind
+    {
+        Thud, Click, Whoosh, Tick, Plop, Chime, Buzz, Quack,
+        Explosion, Fuse, Gunshot, Hit, Grunt, Clank, Servo, UiClick, UiToggle, UiAlert, UiEnter,
+        // Round 3: picking something up, a statue blowing apart, clearing, a rejected answer, water, the guard's
+        // last-hit and knocked-down voices.
+        Pickup, StatueBlast, Success, Fail, Splash, Hurt, Hitdown
+    }
 
-    /// <summary>Procedural one-shots on a few pooled 3D voices: no audio assets and no per-play allocation.</summary>
+    /// <summary>
+    /// One-shots on a few pooled 3D voices. Clips come from the AbsurdAudioBank (the given sound files); the first
+    /// eight kinds fall back to small procedural clips when the bank has no entry, the rest stay silent.
+    /// </summary>
     public sealed class AbsurdSfx
     {
         private const int Rate = 22050;
+        private const int ProceduralKinds = 8;
         private static AudioClip[] clips;
         private readonly AudioSource[] voices;
         private readonly DepthLabApp app;
@@ -34,7 +46,14 @@ namespace DepthLab.Absurd
 
         public void Play(SfxKind kind, Vector3 position, float volume = 1f, float pitch = 1f)
         {
-            AudioClip clip = Clip(kind);
+            AbsurdAudioBank bank = AbsurdAudioBank.Current;
+            AudioClip clip;
+            if (bank != null && bank.TryPick(kind, out AudioClip given, out float mix))
+            {
+                clip = given;
+                volume *= mix;
+            }
+            else clip = Clip(kind);
             if (clip == null) return;
             AudioSource source = voices[next];
             next = (next + 1) % voices.Length;
@@ -55,7 +74,7 @@ namespace DepthLab.Absurd
 
         public static AudioClip Clip(SfxKind kind)
         {
-            if (clips == null) clips = new AudioClip[8];
+            if (clips == null) clips = new AudioClip[ProceduralKinds];
             int index = (int)kind;
             if (index < 0 || index >= clips.Length) return null;
             if (clips[index] == null) clips[index] = Build(kind);

@@ -15,3 +15,7 @@ MonoBehaviour:
   table: {fileID: 4900000, guid: 5b89034b47a944f8863f1cab39adf440, type: 3}
   fallbackFont: {fileID: 12800000, guid: 96f7c1ca3d4974ede817a627d82ed827, type: 3}
   fallbackSamplingPointSize: 72
+  koreanFontFamily: Batang
+  koreanFontStyle: Regular
+  chineseFont: {fileID: 12800000, guid: 5849e58696e9a914aa58f940ae20e6a5, type: 3}
+  chineseSamplingPointSize: 64

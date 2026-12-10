@@ -54,3 +54,8 @@ crashlytics-build.properties
 #      Tools/pdx_to_unity.py converts Models/; DEPTHLAB > Pixel Textures copies from Texture/minecraft.
 /Models/
 /Texture/
+/Sounds/
+
+# Unity build scratch folder (IL2CPP)
+.utmp/
+__pycache__/
