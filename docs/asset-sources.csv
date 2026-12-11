@@ -1,4 +1,5 @@
 source,target,method
+Sounds/AK.ogg,Assets/DepthLab/Audio/Sounds/AK.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/Hitdown.ogg,Assets/DepthLab/Audio/Sounds/Hitdown.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/Hurt01.ogg,Assets/DepthLab/Audio/Sounds/Hurt01.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/Machinegun02.ogg,Assets/DepthLab/Audio/Sounds/Machinegun02.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
@@ -24,7 +25,10 @@ Sounds/gamecreated.wav,Assets/DepthLab/Audio/Sounds/gamecreated.wav,copied
 Sounds/gbroamba.ogg,Assets/DepthLab/Audio/Sounds/gbroamba.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/igimob.ogg,Assets/DepthLab/Audio/Sounds/igimob.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/igimof.ogg,Assets/DepthLab/Audio/Sounds/igimof.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/laser.ogg,Assets/DepthLab/Audio/Sounds/laser.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/laserAssultRifle.ogg,Assets/DepthLab/Audio/Sounds/laserAssultRifle.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/machinegun.ogg,Assets/DepthLab/Audio/Sounds/machinegun.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
+Sounds/negative.ogg,Assets/DepthLab/Audio/Sounds/negative.wav,ffmpeg Opus -> PCM WAV (Unity cannot import Opus)
 Sounds/rifle_fire.wav,Assets/DepthLab/Audio/Sounds/rifle_fire.wav,copied
 Sounds/tank_idle.wav,Assets/DepthLab/Audio/Sounds/tank_idle.wav,copied
 Sounds/tank_start.wav,Assets/DepthLab/Audio/Sounds/tank_start.wav,copied

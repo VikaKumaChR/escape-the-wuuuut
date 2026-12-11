@@ -93,12 +93,20 @@ def main():
         shutil.copy2(source, target)
         rows.append(("Texture/minecraft/" + item, rel(target), "copied"))
 
+    # Rows this script does not write (other tools record their outputs here too) are kept after its own.
+    own = {row[1] for row in rows}
+    kept = []
+    if os.path.isfile(MANIFEST):
+        with open(MANIFEST, newline="", encoding="utf-8") as handle:
+            kept = [row for row in list(csv.reader(handle))[1:] if len(row) == 3 and row[1] not in own and
+                    not row[1].startswith(("Assets/DepthLab/Audio/", "Assets/DepthLab/Minecraft/Final/"))]
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     with open(MANIFEST, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["source", "target", "method"])
         writer.writerows(rows)
-    print(len(rows), "files ->", rel(MANIFEST))
+        writer.writerows(kept)
+    print(len(rows), "files ->", rel(MANIFEST), "(" + str(len(kept)) + " rows from other tools kept)")
 
 
 def rel(path):

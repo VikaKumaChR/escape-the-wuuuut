@@ -30,6 +30,11 @@ namespace DepthLab.Absurd
         public AbsurdBody floatingBody;
         [Tooltip("Telemetry id of this gun.")]
         public string id = "rifle";
+        [Tooltip("This gun's own shot sounds (one picked per shot); empty uses the shared gunshot sounds.")]
+        public AudioClip[] shotClips = new AudioClip[0];
+        [Range(0f, 1.5f)] public float shotVolume = .75f;
+        [Tooltip("A floating gun's size in the hand relative to its size in the air (the mobile-suit guns are huge).")]
+        [Range(.1f, 2f)] public float heldRatio = 1f;
 
         private readonly RaycastHit[] hits = new RaycastHit[24];
         private Rigidbody body;
@@ -87,9 +92,10 @@ namespace DepthLab.Absurd
             Dropped = false;
             if (floatingBody != null)
             {
-                // Reeling shrank it to keep its visual angle; in the hand it is a full-size gun again.
+                // Reeling shrank it to keep its visual angle; in the hand it is a full-size gun again (a mobile-suit
+                // gun is brought down to something a person can still hold).
                 floatingBody.Acquire(this);
-                floatingBody.SetScaleRatio(1f);
+                floatingBody.SetScaleRatio(heldRatio);
             }
             SetPhysical(false);
             // A collider riding on the head or controller would bump the player's own motor and the props.
@@ -199,8 +205,14 @@ namespace DepthLab.Absurd
             }
             if (annex != null)
             {
-                if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Gunshot, from, .75f);
-                annex.Log(new AbsurdEvent("shot", target) { inputMode = pointer.InputMode });
+                if (annex.Sfx != null)
+                {
+                    AudioClip own = shotClips != null && shotClips.Length > 0
+                        ? shotClips[Random.Range(0, shotClips.Length)] : null;
+                    if (own != null) annex.Sfx.PlayClip(own, from, shotVolume);
+                    else annex.Sfx.Play(SfxKind.Gunshot, from, shotVolume);
+                }
+                annex.Log(new AbsurdEvent("shot", target) { inputMode = pointer.InputMode, response = id });
             }
         }
 

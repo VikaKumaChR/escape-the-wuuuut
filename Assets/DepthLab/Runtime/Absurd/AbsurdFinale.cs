@@ -4,8 +4,9 @@ namespace DepthLab.Absurd
 {
     /// <summary>
     /// The last stage in the swapped-in room: a tank is jammed through the south wall where the duck room's door was.
-    /// Fishing (or shooting) the fuse tank in the floor pool blows the jammed tank and the wall plug away; the breach
-    /// opens onto the corridor where the loop began, which shows that both rooms were one place all along.
+    /// Fishing the fuse tank into the hand (or shooting it), or shooting the jammed tank itself a few times, blows the
+    /// jammed tank and the wall plug away; the breach opens onto the corridor where the loop began, which shows that
+    /// both rooms were one place all along.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class AbsurdFinale : MonoBehaviour, IAbsurdResettable
@@ -18,6 +19,10 @@ namespace DepthLab.Absurd
         public Transform jammedTank;
         public AbsurdDoorLamp lamp;
         public ParticleSystem dust;
+        [Tooltip("Hits on the jammed tank that blow it out (during the finale).")]
+        [Range(1, 10)] public int jamHits = 3;
+
+        private int hits;
 
         private Vector3 jamPosition;
         private Quaternion jamRotation;
@@ -52,9 +57,31 @@ namespace DepthLab.Absurd
             if (annex != null) annex.OnFinaleBlast();
         }
 
+        /// <summary>A bullet hit the jammed tank (AbsurdFinaleJam).</summary>
+        public void JamShot(Vector3 point, AbsurdPointer pointer)
+        {
+            if (Blasted || annex == null) return;
+            if (annex.Stage != AbsurdStage.Finale)
+            {
+                if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Clank, point, .6f);
+                return;
+            }
+            hits++;
+            annex.Log(new AbsurdEvent("jam_hit", "jammed_tank") { inputMode = pointer != null ? pointer.InputMode : null,
+                response = hits + "/" + jamHits });
+            if (hits < jamHits)
+            {
+                if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Clank, point, .8f);
+                return;
+            }
+            if (annex.Sfx != null) annex.Sfx.Play(SfxKind.Explosion, point, 1f);
+            OnBlast();
+        }
+
         public void ResetState()
         {
             Cache();
+            hits = 0;
             Blasted = false;
             sinkTime = 0f;
             if (breachPlug != null) breachPlug.SetActive(true);

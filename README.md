@@ -232,7 +232,7 @@ How it works and how to edit translations: **[Localization guide](docs/en/locali
 
 ## ⚠️ Known issues
 
-- **Quest 3, still to confirm** — Head tracking, rays and menus were checked on a Quest 3 on 2026-12-10. The controls added in v1.0.0 (Grip grab with the ray, hub movement, the LANGUAGE button, the charged rod) have not been tried on the headset yet. Neither has the full playtest checklist, and 72 fps has not been measured.
+- **Quest 3, still to confirm** — Head tracking, rays and menus were checked on a Quest 3 on 2026-12-10. The v1.1 changes (round 4, including the Lab 02 LOOK buttons in VR) have not been tried on the headset yet. Neither has the full playtest checklist, and 72 fps has not been measured.
 - **The app is called "My project"** in the headset's library. Renaming it would move the desktop save data, so it stays for now.
 - **Windows path length** — a deeply nested project folder breaks some editor windows (Input Actions editor, Render Pipeline Converter). Use a short path.
 - **Pre-existing test failures** — EditMode: 216 of 239 pass (2026-12-10). The 23 failures are the same ones as before the Quest work, and the original import already failed them; see T12 and T19 in the [dev plan](docs/en/dev-plan.md). PlayMode was last run at the midterm (19 of 61 passed).
@@ -250,6 +250,7 @@ How it works and how to edit translations: **[Localization guide](docs/en/locali
 | 2026-12-01 | The Absurd Annex: forced perspective, fishing, the impossible room, HCI telemetry, pixel textures from the given pack |
 | 2026-12-08 | The annex moves into the main scene; z-fighting hunted down |
 | 2026-12-10 | Final round: one-shot ambience, the hub party, the guard, the ducks, GNU Unifont. First Quest 3 build, first dizzy test. Then the fixes and **[v1.0.0](https://github.com/VikaKumaChR/escape-the-wuuuut/releases/tag/v1.0.0)** |
+| 2026-12-11 | Round 4: smaller, quieter signs; arrows on the walls; tanks that go off in your hand (no bomb on top); two finale softlocks fixed; a sound per gun and two more working guns; the Tu-22 with a T-posing wingman over the hub; Turkmen soldiers; soldiers flying like birds in Lab 02; the Lab 02 LOOK buttons work in VR: **[v1.1](https://github.com/VikaKumaChR/escape-the-wuuuut/releases/tag/v1.1)** |
 
 The original sprint plan, backlog, risks and teammate checklist: **[Development plan](docs/en/dev-plan.md)**.
 

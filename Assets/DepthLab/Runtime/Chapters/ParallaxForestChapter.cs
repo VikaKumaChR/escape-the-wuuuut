@@ -34,15 +34,21 @@ namespace DepthLab
         private float inspectionRestX;
         private float inspectionTargetX;
         private bool desktopInspection;
+        // VR: the LOOK buttons slide the rig sideways (an assisted lean); only this slide counts, never stick motion.
+        private bool assistedLean;
+        private Transform assistRoot;
+        private Vector3 assistRight;
+        private float assistOffset;
+        private float assistTarget;
 
         public bool PathDiscovered => discovered;
         public override string Objective => PuzzleSolved ? Loc.T("走进亮起的出口，前往下一关。") :
             discovered ? Loc.F("点击亮起的 {0:00} 号平台，前往下一个落脚点。", steps + 1) :
-            XRSettings.isDeviceActive ? Loc.T("保持原地，左右侧倾头部，让隐藏平台显形。") :
+            XRSettings.isDeviceActive ? Loc.T("保持原地，左右侧倾头部，或依次按「向左观察」「向右观察」，让隐藏平台显形。") :
                 Loc.T("先点「向左观察」，再点「向右观察」，让隐藏平台显形。");
         public override string Hint => discovered
             ? Loc.T("2. 按顺序选择四个安全平台；选错会返回最近的检查点。\n3. 全部通过后，步行穿过已开启的出口。")
-            : Loc.T("1. 桌面：点击“向左观察”并等视角停稳，再点“向右观察”并等视角停稳。\nVR（启用 XR 后）：保持原地，左右侧倾头部，不用移动或转向操作；转向、传送不计入观察距离。");
+            : Loc.T("1. 桌面：点击“向左观察”并等视角停稳，再点“向右观察”并等视角停稳。\nVR（启用 XR 后）：保持原地，左右侧倾头部；或依次按两个观察按钮，视角会轻轻侧移。摇杆移动、转向、传送不计入观察距离。");
         public override int Progress => steps;
         public override int Goal => 4;
         protected override bool PuzzleSolved => steps == Goal;
@@ -50,6 +56,8 @@ namespace DepthLab
         public override void Begin()
         {
             RestoreDesktopView();
+            assistedLean = false;
+            assistOffset = assistTarget = 0f;
             steps = 0;
             discovered = false;
             paused = false;
@@ -81,6 +89,7 @@ namespace DepthLab
             }
 
             UpdateDesktopInspection();
+            UpdateAssistedLean();
             if (!discovered)
                 TrackInspection();
             RefreshControls();
@@ -103,9 +112,24 @@ namespace DepthLab
 
         private void SetDesktopInspection(float offset)
         {
-            if (!CanInteract || paused || XRSettings.isDeviceActive || discovered) return;
+            if (!CanInteract || paused || discovered) return;
             var app = DepthLabApp.Instance;
             if (app.Head == null || app.PlayerRoot == null) return;
+            if (XRSettings.isDeviceActive)
+            {
+                // Quest: the buttons used to do nothing here (only real head leaning counted). They now slide the
+                // rig 15 cm to the side of the view, slowly, which shows the same motion parallax.
+                if (!assistedLean || assistRoot != app.PlayerRoot)
+                {
+                    assistRoot = app.PlayerRoot;
+                    assistRight = Vector3.ProjectOnPlane(app.Head.right, Vector3.up).normalized;
+                    if (assistRight.sqrMagnitude < .5f) assistRight = assistRoot.right;
+                    assistOffset = 0f;
+                    assistedLean = true;
+                }
+                assistTarget = offset;
+                return;
+            }
             if (!desktopInspection)
             {
                 inspectionHead = app.Head;
@@ -114,6 +138,26 @@ namespace DepthLab
                 desktopInspection = true;
             }
             inspectionTargetX = inspectionRestX + offset;
+        }
+
+        /// <summary>Moves the VR rig toward the assisted-lean target at 0.45 m/s (no rotation, no camera jumps).</summary>
+        private void UpdateAssistedLean()
+        {
+            if (!assistedLean || assistRoot == null) return;
+            if (!XRSettings.isDeviceActive)
+            {
+                assistedLean = false;
+                return;
+            }
+            float next = Mathf.MoveTowards(assistOffset, assistTarget, .45f * Time.deltaTime);
+            if (Mathf.Approximately(next, assistOffset)) return;
+            var app = DepthLabApp.Instance;
+            CharacterController motor = app != null && app.input != null ? app.input.motor : null;
+            bool restore = motor != null && motor.enabled;
+            if (restore) motor.enabled = false;
+            assistRoot.position += assistRight * (next - assistOffset);
+            if (restore) motor.enabled = true;
+            assistOffset = next;
         }
 
         private void UpdateDesktopInspection()
@@ -193,13 +237,12 @@ namespace DepthLab
                 Quaternion.Angle(root.rotation, previousRootRotation) > 0.001f ||
                 (root.lossyScale - previousRootScale).sqrMagnitude > 0.00000001f;
 
-            // Stitch only stationary-rig samples; rig motion must never create inspection distance.
-            if (!rigMoved)
-            {
-                inspectionX += headX - previousHeadX;
-                minimumX = Mathf.Min(minimumX, inspectionX);
-                maximumX = Mathf.Max(maximumX, inspectionX);
-            }
+            // Stitch only stationary-rig samples; rig motion must never create inspection distance (the one exception
+            // is the VR assisted lean, which counts its own slide, not wherever the rig went).
+            if (!rigMoved) inspectionX += headX - previousHeadX;
+            float effective = inspectionX + (assistedLean ? assistOffset : 0f);
+            minimumX = Mathf.Min(minimumX, effective);
+            maximumX = Mathf.Max(maximumX, effective);
 
             previousHeadX = headX;
             previousRootPosition = root.position;

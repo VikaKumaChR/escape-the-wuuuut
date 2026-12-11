@@ -92,6 +92,7 @@ namespace DepthLab.Editor
             annex.tutor = null;
             annex.signage = BuildSignage(root, annex, font);
             BuildOddities(root, annex, p);
+            BuildGuideArrows(root, annex, annex.finale != null ? annex.finale.transform.parent : null);
             rootObject.SetActive(false);
 
             AbsurdPortal portal = BuildPortal(app, annex, font);
@@ -474,11 +475,14 @@ namespace DepthLab.Editor
             // once reeled in, is a working rifle.
             FloatingProp(exhibits, "Floating NT-1 Shield", "rx78nt1_shield", "nt1_shield", new Vector3(3.4f, 4.6f, 18.6f),
                 Quaternion.Euler(20f, -60f, 15f), 1, 2.6f, 5f, 25f, annex, out _);
-            FloatingProp(exhibits, "Floating NT-1 Gatling", "rx78nt1_gatling", "nt1_gatling", new Vector3(-2.6f, 5f, 21.5f),
-                Quaternion.Euler(0f, 30f, 70f), 2, 1.6f, -6f, 18f, annex, out _);
-            FloatingProp(exhibits, "Floating NT-1 Beam Rifle", "rx78nt1_gun", "nt1_beam_rifle", new Vector3(1.8f, 5.2f, 30f),
-                Quaternion.Euler(10f, 80f, 0f), 2, 2.6f, 4f, 20f, annex, out _);
-            FloatingRifle(exhibits, annex, new Vector3(-1.4f, 4.3f, 14.2f));
+            // Round 4: every floating gun works once fished down, each with its own given sound: the three-barrel
+            // gatling fires "laser", the Gundam's beam rifle "laserAssultRifle", the AK-47 "AK".
+            FloatingGun(exhibits, annex, "Floating NT-1 Gatling", "rx78nt1_gatling", "nt1_gatling", new Vector3(-2.6f, 5f, 21.5f),
+                Quaternion.Euler(0f, 30f, 70f), 1.6f, -6f, 18f, .7f, new Color(.45f, .9f, 1f), "laser");
+            FloatingGun(exhibits, annex, "Floating NT-1 Beam Rifle", "rx78nt1_gun", "nt1_beam_rifle", new Vector3(1.8f, 5.2f, 30f),
+                Quaternion.Euler(10f, 80f, 0f), 2.6f, 4f, 20f, .45f, new Color(1f, .55f, .9f), "laserAssultRifle");
+            FloatingGun(exhibits, annex, "Floating AK-47", "SOV_AK47", "ak47", new Vector3(-1.4f, 4.3f, 14.2f),
+                Quaternion.Euler(0f, 40f, 15f), 1.1f, 7f, 4f, 1f, new Color(1f, .86f, .4f), "AK");
             Label3D(exhibits, "AK Sign", "漂浮的 AK 可以钓下来用", new Vector3(-5.8f, 1.6f, 14.2f), readFromEast, 1.5f,
                 Cyan, font, new Vector2(2.4f, .5f));
             BuildFigure(exhibits, annex, p, font);
@@ -962,7 +966,10 @@ namespace DepthLab.Editor
             return lamp;
         }
 
-        /// <summary>A small tank that the rod can hook; hooked (after a fuse) or shot, it explodes.</summary>
+        /// <summary>
+        /// A small tank that the rod can hook. Reeled into the hand it throbs for half a second and explodes; shot, it
+        /// explodes at once. Round 4: no powder keg on it any more, it is one odd thing among many.
+        /// </summary>
         private static AbsurdExplosive FuseTank(Transform parent, AbsurdAnnex annex, string name, string id, Vector3 position,
             Quaternion rotation, float length, float respawn, bool finale)
         {
@@ -980,10 +987,6 @@ namespace DepthLab.Editor
             BoxCollider collider = node.gameObject.AddComponent<BoxCollider>();
             collider.center = model.transform.localPosition + bounds.center * scale;
             collider.size = bounds.size * scale;
-            // Round 3 palette: a skull-marked powder keg (the pack's tnt_side) strapped on the turret: it will blow.
-            float keg = Mathf.Clamp(collider.size.y * .45f, .25f, .5f);
-            Box(node, "TNT Charge", collider.center + Vector3.up * (collider.size.y * .5f + keg * .5f - .02f),
-                Vector3.one * keg, palette.tnt, false);
             node.gameObject.AddComponent<Rigidbody>();
             AbsurdBody body = node.gameObject.AddComponent<AbsurdBody>();
             body.annex = annex;
@@ -995,6 +998,7 @@ namespace DepthLab.Editor
             explosive.annex = annex;
             explosive.finale = finale;
             explosive.respawnSeconds = respawn;
+            explosive.fuseSeconds = .5f;
             Transform effects = annex.transform;
             explosive.blast = Particles(effects, name + " Blast", 14, .55f, new Vector2(1.5f, 3.5f), new Vector2(.45f, 1f),
                 new Color(1f, .78f, .38f), .6f, 8, false);
@@ -1011,20 +1015,34 @@ namespace DepthLab.Editor
             return explosive;
         }
 
-        /// <summary>The AK-12 on its own stand beside the rod rack: take it, fire it, drop it (T4).</summary>
+        /// <summary>
+        /// The AK-12 on its own stand beside the rod rack: take it, fire it, drop it (T4). Round 4: the first gun fires
+        /// the given "Machinegun02"; the T24 on a second stand beside it fires "machinegun".
+        /// </summary>
         private static void BuildRifle(Transform hall, AbsurdAnnex annex, Palette p, TMP_FontAsset font)
         {
+            annex.rifle = StandGun(hall, annex, p, font, "Rifle Stand", new Vector3(4.95f, 0f, 9.4f), "Assault Rifle", "AK-12",
+                "AK12", .94f, "rifle", "Machinegun02", true);
+            StandGun(hall, annex, p, font, "T24 Stand", new Vector3(4.95f, 0f, 10.75f), "T24 Rifle", "T24", "T24_weapon", 1.1f,
+                "t24", "machinegun", false);
+        }
+
+        private static AbsurdRifle StandGun(Transform hall, AbsurdAnnex annex, Palette p, TMP_FontAsset font, string name,
+            Vector3 position, string rootName, string modelName, string source, float metres, string id, string sound,
+            bool sign)
+        {
             // Its plaque must not share the rod rack plaque's plane where they overlap (they z-fought at x 4.55).
-            Transform stand = Group(hall, "Rifle Stand", new Vector3(4.95f, 0f, 9.4f));
+            Transform stand = Group(hall, name, position);
             Box(stand, "Stand Table", new Vector3(0f, .45f, 0f), new Vector3(1f, .9f, .6f), p.rack, true);
-            Label3D(stand, "Rifle Sign", "突击步枪：点击装备", new Vector3(0f, 1.5f, 0f), Quaternion.identity, 1.7f, Cyan, font,
-                new Vector2(1.9f, .5f));
+            if (sign)
+                Label3D(stand, "Rifle Sign", "突击步枪：点击装备", new Vector3(0f, 1.5f, 0f), Quaternion.identity, 1.7f, Cyan,
+                    font, new Vector2(1.9f, .5f));
             // Lies on its side on the table; held, the same root points the barrel along the ray.
             Transform mount = Group(stand, "Rifle Mount", new Vector3(0f, .945f, 0f));
             mount.localRotation = Quaternion.Euler(0f, 90f, 90f);
-            Transform rifleRoot = Group(mount, "Assault Rifle");
-            GameObject model = Model(rifleRoot, "AK-12", "AK12", Vector3.zero, Quaternion.identity, 2, .94f, false, true);
-            if (model == null) return;
+            Transform rifleRoot = Group(mount, rootName);
+            GameObject model = Model(rifleRoot, modelName, source, Vector3.zero, Quaternion.identity, 2, metres, false, true);
+            if (model == null) return null;
             Bounds bounds = model.GetComponent<MeshFilter>().sharedMesh.bounds;
             float scale = model.transform.localScale.x;
             Vector3 centre = model.transform.localPosition + bounds.center * scale;
@@ -1039,14 +1057,17 @@ namespace DepthLab.Editor
                 new Vector3(centre.x, centre.y + bounds.extents.y * scale * .35f, centre.z + bounds.extents.z * scale));
             AbsurdRifle rifle = rifleRoot.gameObject.AddComponent<AbsurdRifle>();
             rifle.annex = annex;
+            rifle.id = id;
             rifle.model = model.transform;
             rifle.muzzle = muzzle;
             rifle.stand = mount;
-            rifle.muzzleFlash = Particles(annex.transform, "Muzzle Flash", 3, .06f, new Vector2(0f, .4f),
+            rifle.shotClips = kit.Clips(sound);
+            string prefix = id == "rifle" ? "" : rootName + " ";
+            rifle.muzzleFlash = Particles(annex.transform, prefix + "Muzzle Flash", 3, .06f, new Vector2(0f, .4f),
                 new Vector2(.08f, .14f), new Color(1f, .86f, .4f), .02f, 3, false);
-            rifle.impact = Particles(annex.transform, "Bullet Impact", 6, .35f, new Vector2(.5f, 1.5f), new Vector2(.08f, .16f),
-                new Color(.75f, .72f, .65f), .05f, 8, true);
-            annex.rifle = rifle;
+            rifle.impact = Particles(annex.transform, prefix + "Bullet Impact", 6, .35f, new Vector2(.5f, 1.5f),
+                new Vector2(.08f, .16f), new Color(.75f, .72f, .65f), .05f, 8, true);
+            return rifle;
         }
 
         // ---------------------------------------------------------------- T5 finale
@@ -1069,6 +1090,8 @@ namespace DepthLab.Editor
                 blocker.gameObject.AddComponent<BoxCollider>().size = new Vector3(2.4f, 2f, 3.2f);
             }
             finale.jammedTank = jam;
+            // Round 4: shooting the jammed tank (the obvious obstacle) also blows the exit open.
+            jam.gameObject.AddComponent<AbsurdFinaleJam>().finale = finale;
             Label3D(roomB, "Exit Sign", "紧急出口（需爆破）", new Vector3(-11f, 2.72f, 18.13f), Quaternion.Euler(0f, 180f, 0f),
                 1.5f, Cyan, font, new Vector2(2f, .4f));
             finale.lamp = DoorLamp(roomB, "Breach Lamp", new Vector3(-9.6f, 2.72f, 18.16f), null);
@@ -1315,6 +1338,12 @@ namespace DepthLab.Editor
             node.transform.SetParent(parent, false);
             node.transform.localPosition = position;
             node.transform.localRotation = rotation;
+            // Round 4 (user, 2026-12-11): the signs were too big and too loud and got in the way of play. They are now
+            // small, dim museum labels: about half the size, softer text, a thin dim rule; the wall terminals still
+            // carry the instructions.
+            size *= SignScale;
+            bool title = fontSize >= 3.5f;
+            fontSize *= SignScale;
             TextMeshPro label = node.AddComponent<TextMeshPro>();
             label.rectTransform.sizeDelta = size;
             label.font = font;
@@ -1322,7 +1351,8 @@ namespace DepthLab.Editor
             label.text = text;
             // PROB05/06: one console look for every sign: amber for big titles, phosphor body text otherwise, on a
             // dark enamel placard. Auto-size so long translations (Korean) never run off the plate.
-            label.color = fontSize >= 3.5f ? FinalRoundAssets.Style.Amber : FinalRoundAssets.Style.Body;
+            Color tone = title ? FinalRoundAssets.Style.Amber : FinalRoundAssets.Style.Body;
+            label.color = new Color(tone.r * .82f, tone.g * .82f, tone.b * .82f, title ? .85f : .72f);
             label.enableAutoSizing = true;
             label.fontSizeMax = fontSize;
             label.fontSizeMin = fontSize * .4f;
@@ -1333,12 +1363,12 @@ namespace DepthLab.Editor
             // Placard 1 cm behind the text, an amber rule along its top edge 3 mm in front of the plate (never coplanar).
             Vector3 behind = rotation * Vector3.forward;
             Vector3 up = rotation * Vector3.up;
-            var plate = new Vector3(size.x + .14f, size.y + .1f, .03f);
-            GameObject board = Box(parent, name + " Placard", position + behind * .025f, plate, palette.plaque, false);
+            var plate = new Vector3(size.x + .06f, size.y + .05f, .02f);
+            GameObject board = Box(parent, name + " Placard", position + behind * .02f, plate, palette.plaque, false);
             board.transform.localRotation = rotation;
             GameObject rule = Box(parent, name + " Placard Rule",
-                position + behind * .007f + up * (plate.y * .5f - .022f), new Vector3(plate.x - .04f, .022f, .01f),
-                palette.trim, false);
+                position + behind * .007f + up * (plate.y * .5f - .014f), new Vector3(plate.x - .03f, .01f, .006f),
+                QuietTrim(), false);
             rule.transform.localRotation = rotation;
             PlacardPost(parent, name, position, behind, up, plate);
             return label;

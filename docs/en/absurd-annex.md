@@ -47,7 +47,7 @@ After moving or resizing geometry, run **Report Z-Fighting**: the Console should
 | Reel in | **Mouse wheel** or hold **Space** | **Twist the wrist** (either direction) or hold **A/X** |
 | Drop the catch, press again to drop the rod (click a dropped rod to take it back) | **F** | **B/Y** |
 | Take the assault rifle (stand right of the rod rack), fire, drop | **Click** it, **left click** to fire, **F** to drop | **Trigger** on it, **trigger** to fire, **B/Y** to drop |
-| Get the floating AK-47 | Cast at it and reel it in (it is equipped at once) | Same |
+| Get a floating gun (AK-47, NT-1 gatling, NT-1 beam rifle) | Cast at it and reel it in (it is equipped at once) | Same |
 | Answer (ducks, pointing, yes/no) | **Left click** | **Trigger** |
 | Move, look, pause, recover | As in the labs (WASD, right mouse, Esc, R) | As in the labs (sticks, menu button) |
 
@@ -61,7 +61,7 @@ After moving or resizing geometry, run **Report Z-Fighting**: the Console should
 | Ducks | From the doorway, click the duck that is truly the largest. After the right answer the ducks waddle into a row behind the rail, smallest to largest, so you see the trick; from then on a click makes a duck quack and hop | Size constancy: all five ducks subtend the same visual angle, so only distance cues (floor texture, perspective, stereo, motion parallax) tell their true size. The reveal comes after the answer, so it does not affect the measure |
 | Walk | Walk the U-shaped corridor; the room changes while you face away | Change blindness / impossible space (swap look-dot) |
 | Point | Point to where you first entered the annex | Spatial updating (signed azimuth error, response time) |
-| Finale | In the quiz room, fish (or shoot) the fuse tank in the floor pool; it blows the jammed tank and the wall plug away. Walk out through the breach into the first corridor | How the swapped room connects back to the start (blast and exit events) |
+| Finale | In the quiz room, reel the fuse tank in the floor pool into your hand (it goes off on touch), or shoot it, or shoot the jammed tank three times; that blows the jammed tank and the wall plug away. Walk out through the breach into the first corridor | How the swapped room connects back to the start (blast and exit events) |
 
 Every instruction appears on the **wall terminal** of the zone you are in (lamp blinks, short beep); nothing follows you. Door lamps turn green when a door opens. The text is localised and switches with **L**. See also [Final round](final-round.md).
 
@@ -110,7 +110,8 @@ Build Or Rebuild (or **Reference Models ▸ Build Prefabs**) turns them into mes
 | Hall, west | RX-78-2 | 4.6 m statue | "Deified": floats over a glowing pedestal, turns by itself, halo and rising glyphs. Eight rifle hits blow it apart; it reforms after 15 s. Same mesh as the figure |
 | Hall, east | RX-78 NT-1 (statue as above); shield, gatling (floating) | 4.6 m | Floating parts drift until the rod hooks them or the rifle knocks them down |
 | Hall, east | RGC-80 (GM Cannon) statue; NT-1 beam rifle (floating) | 4.6 m, 2.6 m | As above |
-| Hall, high above the entrance | AK-47 (floating) | 1.1 m | Fish it down and it is a working rifle in your hand; dropped out of reach, it floats back |
+| Hall, high above the entrance | AK-47 (floating) | 1.1 m | Fish it down and it is a working rifle in your hand (`AK` sound); dropped out of reach, it floats back. Round 4: the floating NT-1 gatling (`laser`) and beam rifle (`laserAssultRifle`) work the same way, cut to a holdable size in the hand |
+| Hall entrance, east | T24 (round 4) | 1.1 m | On a second stand beside the AK-12's: a working gun (`machinegun`); the AK-12 fires `Machinegun02` |
 
 - Every decor model except the AK-12 and the grip has a box collider. All of them stay clear of the rack, socket, doors, pond, key ledge and the central sight line to the key.
 - **Texture condition:** each model material (`<texture> NoPixel`) has an untextured twin (`<texture> Flat NoPixel`) in the texture's surface-weighted mean colour. Both are registered on `PixelTextureSwitch`, so the **flat** condition strips the models' textures too.

@@ -365,6 +365,35 @@ namespace DepthLab.Editor
                 Check("Lab 02 glowing seeds light their trees (PROB07)", count >= 6, count + " lights");
                 Look(0f, 2f);
             }, "22-lab02-seed-lights");
+            Add("lab 02 look left", 1.2f, () => (DepthLabApp.Instance.chapters[1] as ParallaxForestChapter)?.LookLeft());
+            Add("lab 02 look right", 1.4f, () => (DepthLabApp.Instance.chapters[1] as ParallaxForestChapter)?.LookRight());
+            Add("lab 02 path", .1f, () =>
+            {
+                var forest = DepthLabApp.Instance.chapters[1] as ParallaxForestChapter;
+                Check("Lab 02: LOOK LEFT then LOOK RIGHT reveals the hidden path (desktop; VR slides the rig the same way)",
+                    forest != null && forest.PathDiscovered, null);
+            });
+            Add("lab 02 birds", 1.2f, () =>
+            {
+                DepthLabApp app = DepthLabApp.Instance;
+                HumanFlock flock = app.chapters[1].GetComponentInChildren<HumanFlock>(true);
+                HumanBird[] flying = flock != null ? flock.birds.Where(b => b != null && b.gameObject.activeInHierarchy).ToArray()
+                    : new HumanBird[0];
+                Check("a random four of the soldiers fly like birds over Lab 02 (round 4)", flock != null &&
+                    flock.birds.Length >= 6 && flying.Length == 4, flock != null ? flying.Length + " of " + flock.birds.Length +
+                    ": " + string.Join(", ", flying.Select(b => b.name.Replace("Bird ", ""))) : "no flock");
+                birdSpeeds = flying.Select(b => b.speed).ToArray();
+                foreach (HumanBird bird in flying) bird.speed = 0f;
+                HumanBird shown = flying.OrderBy(b => Vector3.Distance(b.transform.position, app.Head.position)).FirstOrDefault();
+                if (shown != null) LookAtWorld(shown.transform.position + Vector3.up * .2f);
+            }, "45-lab02-human-birds");
+            Add("lab 02 birds fly on", .1f, () =>
+            {
+                HumanFlock flock = DepthLabApp.Instance.chapters[1].GetComponentInChildren<HumanFlock>(true);
+                HumanBird[] flying = flock != null ? flock.birds.Where(b => b != null && b.gameObject.activeInHierarchy).ToArray()
+                    : new HumanBird[0];
+                for (int i = 0; i < flying.Length && birdSpeeds != null && i < birdSpeeds.Length; i++) flying[i].speed = birdSpeeds[i];
+            });
             Add("back to hub", 1.5f, () => DepthLabApp.Instance.ShowMenu());
             Add("hub perf", 3f, () => { Look(0f, 4f); frames.Clear(); }, null);
             Add("hub perf read", .1f, () => Perf("hub"));
@@ -385,6 +414,25 @@ namespace DepthLab.Editor
                     board.message != null && board.message.text.Length > 20, board != null ? Trim(board.message.text) : "missing");
             }, "05-annex-lobby-terminal");
             Add("annex lobby BTR", 1f, () => LookAtLocal(new Vector3(-4.4f, 1.6f, 4.4f)), "06-annex-lobby-btr");
+            Add("lobby arrows", 1f, () =>
+            {
+                TeleportLocal(new Vector3(0f, 0f, 1.2f));
+                LookAtLocal(new Vector3(0f, 1.4f, 7f));
+                AbsurdAnnex annex = Annex();
+                List<Transform> plates = annex.GetComponentsInChildren<Transform>(true).Where(t => t.name.EndsWith(" Placard")).ToList();
+                float widest = plates.Count > 0 ? plates.Max(t => t.localScale.x) : 0f;
+                Check("signs are small and quiet (round 4): widest placard at most 2.8 m", plates.Count > 0 && widest <= 2.8f,
+                    plates.Count + " placards, widest " + widest.ToString("F2") + " m");
+                Check("no powder keg on the tanks (round 4)",
+                    !annex.GetComponentsInChildren<Transform>(true).Any(t => t.name == "TNT Charge"), null);
+                AbsurdGuideArrows guide = annex.GetComponentInChildren<AbsurdGuideArrows>(true);
+                int arrows = guide != null ? guide.groups.Sum(g => g.arrows != null ? g.arrows.transform.childCount / 2 : 0) : 0;
+                Check("direction arrows on the walls, shown stage by stage (round 4)", guide != null && arrows >= 15 &&
+                    guide.groups[0].arrows.activeInHierarchy, arrows + " arrows in " + (guide != null ? guide.groups.Length : 0) +
+                    " groups");
+            }, "46-lobby-arrows");
+            // The guard follows whoever moves: back to his post before the steps that look at him standing there.
+            Add("guard back to post", .1f, () => Guard()?.ResetState());
             Add("terminal arm", 1f, () =>
             {
                 TeleportLocal(new Vector3(-1.2f, 0f, -1.6f));
@@ -611,6 +659,28 @@ namespace DepthLab.Editor
                 AbsurdSignBoard board = Board("Terminal A-02");
                 Check("hall terminal shows the tank joke", board != null && board.Current == AbsurdCue.TankBoom, null);
             });
+            Add("tank hook", .1f, () =>
+            {
+                AbsurdAnnex annex = Annex();
+                AbsurdExplosive tank = Explosive("pond_tank");
+                AbsurdBody body = tank != null ? tank.GetComponent<AbsurdBody>() : null;
+                if (body == null) return;
+                body.ResetState();
+                tank.ResetState();
+                Invoke(annex, "OnHooked", body);
+                Check("a hooked tank does not go off yet (round 4)", tank.Current == AbsurdExplosive.State.Idle,
+                    tank.Current.ToString());
+                Invoke(annex, "OnCaught", body);
+                Check("a tank reeled into the hand starts its fuse (round 4)", tank.Current == AbsurdExplosive.State.Fusing,
+                    tank.Current.ToString());
+            });
+            Add("tank at hand", .8f, () => { });
+            Add("tank at hand read", .1f, () =>
+            {
+                AbsurdExplosive tank = Explosive("pond_tank");
+                Check("... and blows up half a second later", tank != null && tank.Current == AbsurdExplosive.State.Gone,
+                    tank != null ? tank.Current.ToString() : "missing");
+            });
             Add("rifle stand", 1f, () => { TeleportLocal(new Vector3(3.2f, 0f, 11.4f)); LookAtLocal(new Vector3(4.95f, 1f, 9.4f)); },
                 "11-rifle-stand");
             // The lobby crate: the hall blast may already have thrown the boot around.
@@ -680,6 +750,24 @@ namespace DepthLab.Editor
                 AbsurdRifle rifle = Annex().rifle;
                 Check("rifle out of reach returns to its stand", !rifle.Dropped && rifle.transform.parent == rifle.stand, null);
             });
+            Add("gun sounds", 1f, () =>
+            {
+                Dictionary<string, AbsurdRifle> guns = Annex().GetComponentsInChildren<AbsurdRifle>(true)
+                    .GroupBy(g => g.id).ToDictionary(g => g.Key, g => g.First());
+                string Sound(string id) => guns.TryGetValue(id, out AbsurdRifle gun) && gun.shotClips != null &&
+                    gun.shotClips.Length > 0 && gun.shotClips[0] != null ? gun.shotClips[0].name : "none";
+                string found = "AK-12 " + Sound("rifle") + ", T24 " + Sound("t24") + ", AK-47 " + Sound("ak47") + ", gatling " +
+                    Sound("nt1_gatling") + ", beam rifle " + Sound("nt1_beam_rifle");
+                Check("each gun fires its own given sound (round 4)", Sound("rifle") == "Machinegun02" &&
+                    Sound("t24") == "machinegun" && Sound("ak47") == "AK" && Sound("nt1_gatling") == "laser" &&
+                    Sound("nt1_beam_rifle") == "laserAssultRifle", found);
+                AbsurdRifle gatling = guns.TryGetValue("nt1_gatling", out AbsurdRifle g1) ? g1 : null;
+                AbsurdRifle beam = guns.TryGetValue("nt1_beam_rifle", out AbsurdRifle g2) ? g2 : null;
+                Check("the fished gatling and beam rifle are working guns (round 4)", gatling != null &&
+                    gatling.floatingBody != null && beam != null && beam.floatingBody != null, null);
+                TeleportLocal(new Vector3(3f, 0f, 12.4f));
+                LookAtLocal(new Vector3(4.95f, .95f, 10.1f));
+            }, "47-weapon-stands");
             Add("rod drop", 1.2f, () =>
             {
                 FishingRod rod = Annex().rod;
@@ -894,6 +982,29 @@ namespace DepthLab.Editor
             Add("hall perf", 3f, () => { TeleportLocal(new Vector3(0f, 0f, 12f)); Look(0f, -6f); frames.Clear(); });
             Add("hall perf read", .1f, () => Perf("annex hall"));
 
+            Add("corridor arrows", 1f, () =>
+            {
+                AbsurdAnnex annex = Annex();
+                SetProperty(annex, "Stage", AbsurdStage.Walk);
+                TeleportLocal(new Vector3(-6.9f, 0f, 16.8f));
+                LookAtLocal(new Vector3(-14.5f, 1.3f, 15.6f));
+            }, "48-corridor-arrows");
+            Add("finale tank early", 4.6f, () =>
+            {
+                AbsurdAnnex annex = Annex();
+                Invoke(annex.room, "SetRoomB", true);
+                SetProperty(annex, "Stage", AbsurdStage.Point);
+                annex.finale.fuseTank.Explode("shot");
+                Check("finale tank shot before the finale is gone for now", annex.finale.fuseTank.Current ==
+                    AbsurdExplosive.State.Gone && !annex.finale.Blasted, annex.finale.fuseTank.Current.ToString());
+            });
+            Add("finale tank back", .1f, () =>
+            {
+                AbsurdAnnex annex = Annex();
+                Check("... and grows back, so the finale can still be finished (round 4 softlock fix)",
+                    annex.finale.fuseTank.Current == AbsurdExplosive.State.Idle && !annex.finale.Blasted,
+                    annex.finale.fuseTank.Current.ToString());
+            });
             Add("finale room", 1.5f, () =>
             {
                 AbsurdAnnex annex = Annex();
@@ -915,6 +1026,38 @@ namespace DepthLab.Editor
                 TeleportLocal(new Vector3(-10.2f, 0f, 23.6f));
                 LookAtLocal(new Vector3(-8.9f, 1f, 24.5f));
             }, "35-finale-rod-rack");
+            Add("finale jam aim", .5f, () =>
+            {
+                Guard()?.ResetState();
+                TeleportRested(new Vector3(-12.6f, 0f, 21.6f));
+                LookAtLocal(new Vector3(-11f, 1.1f, 19.8f));
+            });
+            Add("finale jam shots", .6f, () =>
+            {
+                AbsurdAnnex annex = Annex();
+                AbsurdRifle rifle = annex.rifle;
+                pointer = new AbsurdPointer(PointerKind.Mouse);
+                rifle.Equip(pointer);
+                Camera camera = DepthLabApp.Instance.headCamera;
+                pointer.Ray = new Ray(camera.transform.position, camera.transform.forward);
+                string aimed = "nothing";
+                if (Physics.Raycast(pointer.Ray, out RaycastHit hit, AbsurdRifle.Range, Physics.DefaultRaycastLayers,
+                        QueryTriggerInteraction.Ignore)) aimed = hit.collider.name;
+                for (int shot = 0; shot < annex.finale.jamHits; shot++) Invoke(rifle, "Fire", pointer);
+                Check("shooting the jammed tank blows the exit open (round 4 softlock fix)", annex.finale.Blasted &&
+                    annex.Stage == AbsurdStage.Escape, annex.Stage + ", aimed at " + aimed);
+                rifle.Stow();
+            }, "49-finale-jam-shot");
+            Add("finale reset for fuse", .3f, () =>
+            {
+                AbsurdAnnex annex = Annex();
+                annex.finale.ResetState();
+                SetProperty(annex, "Stage", AbsurdStage.Finale);
+                annex.finale.fuseTank.GetComponent<AbsurdBody>().ResetState();
+                annex.finale.fuseTank.ResetState();
+                TeleportLocal(new Vector3(-10.2f, 0f, 23.6f));
+                LookAtLocal(new Vector3(-8.9f, 1f, 24.5f));
+            });
             Add("finale fuse", 1.1f, () =>
             {
                 headBefore = HeadPose();
@@ -966,10 +1109,35 @@ namespace DepthLab.Editor
                     crowd != null ? crowd.BeatsPlayed + " eighths" : null);
                 HubParty.Reset();
             });
+            Add("hub sky flight", 1.2f, () =>
+            {
+                DepthLabApp app = DepthLabApp.Instance;
+                HubSkyFlight flight = app.menuSpace.GetComponentInChildren<HubSkyFlight>(true);
+                int shown = flight != null ? flight.flyers.Count(f => f != null && f.gameObject.activeSelf) : 0;
+                Check("a Tu-22 circles the hub sky with one T-posing wingman, picked at random (round 4)", flight != null &&
+                    flight.Flyer != null && shown == 1, flight != null && flight.Flyer != null ? flight.Flyer.name : "none");
+                Transform turkmen = app.menuSpace.transform.Find("Hub Turkmen");
+                int chatting = turkmen != null ? turkmen.GetComponentsInChildren<HubDancer>(true).Length : 0;
+                Check("the two new Turkmen soldiers stand in the hub (round 4)", chatting == 2, chatting + " found");
+                if (flight == null) return;
+                skySpeed = flight.speed;
+                flight.speed = 0f;
+                app.TeleportTo(app.menuSpace.transform.TransformPoint(new Vector3(0f, 0f, -2.5f)));
+                LookAtWorld(flight.plane.position);
+            }, "44-hub-sky-flight");
+            Add("hub turkmen", 1f, () =>
+            {
+                DepthLabApp app = DepthLabApp.Instance;
+                HubSkyFlight flight = app.menuSpace.GetComponentInChildren<HubSkyFlight>(true);
+                if (flight != null) flight.speed = skySpeed;
+                LookAtWorld(app.menuSpace.transform.TransformPoint(new Vector3(-4f, 1.1f, -1.3f)));
+            }, "50-hub-turkmen");
             return plan;
         }
 
         private static float idolYaw, guardStart, pondMin, duckY, duckPeak;
+        private static float skySpeed;
+        private static float[] birdSpeeds;
         private static DuckTarget duckWatch;
         private static int ambientBefore, splashesBefore;
         private static AbsurdPondWater pondWatch;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DepthLab.Absurd
 {
     /// <summary>
-    /// A catchable tank that blows up when hooked (after a short fuse) or shot. The blast is local: particles made
+    /// A catchable tank that blows up when it is reeled into the player's hand (after a short fuse) or shot. The blast is local: particles made
     /// from the pack's particle sheet, a short point-light pulse, the explosion sound and an impulse on nearby props.
     /// It never moves or shakes the camera and never harms the player. Ordinary tanks come back after a while; the
     /// finale tank stays gone. Requires the AbsurdBody that the fishing rod hooks.
@@ -34,7 +34,7 @@ namespace DepthLab.Absurd
         private Collider[] colliders;
         private float timer, flashTimer, blastSize = -1f, smokeSize = -1f;
         private Vector3 restScale;
-        private bool cached;
+        private bool cached, respawnOnce;
 
         public State Current { get; private set; } = State.Idle;
         public event Action<AbsurdExplosive> Exploded;
@@ -55,7 +55,7 @@ namespace DepthLab.Absurd
             if (flash != null) flash.enabled = false;
         }
 
-        /// <summary>Lights the fuse (hooked by the rod). Ignored unless idle.</summary>
+        /// <summary>Lights the fuse (the catch reached the hand). Ignored unless idle.</summary>
         public void Arm()
         {
             Cache();
@@ -116,9 +116,22 @@ namespace DepthLab.Absurd
             Exploded?.Invoke(this);
         }
 
+        /// <summary>
+        /// Brings a tank that never respawns (the finale's) back once, after <paramref name="seconds"/>: it was blown
+        /// up before the finale needed it, and without it the breach could never open.
+        /// </summary>
+        public void RespawnIn(float seconds)
+        {
+            Cache();
+            if (Current != State.Gone) return;
+            respawnOnce = true;
+            timer = Mathf.Max(.1f, seconds);
+        }
+
         public void ResetState()
         {
             Cache();
+            respawnOnce = false;
             Current = State.Idle;
             timer = flashTimer = 0f;
             transform.localScale = restScale;
@@ -147,7 +160,7 @@ namespace DepthLab.Absurd
                     if (timer <= 0f) Explode("fuse");
                     break;
                 case State.Gone:
-                    if (respawnSeconds <= 0f) break;
+                    if (respawnSeconds <= 0f && !respawnOnce) break;
                     timer -= deltaTime;
                     if (timer <= 0f)
                     {

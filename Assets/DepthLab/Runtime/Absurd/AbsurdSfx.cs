@@ -54,6 +54,12 @@ namespace DepthLab.Absurd
                 volume *= mix;
             }
             else clip = Clip(kind);
+            PlayClip(clip, position, volume, pitch);
+        }
+
+        /// <summary>One given clip at a point (a gun's own shot sound), through the same voices and SFX volume.</summary>
+        public void PlayClip(AudioClip clip, Vector3 position, float volume = 1f, float pitch = 1f)
+        {
             if (clip == null) return;
             AudioSource source = voices[next];
             next = (next + 1) % voices.Length;

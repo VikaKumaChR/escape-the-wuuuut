@@ -19,6 +19,7 @@ namespace DepthLab.Absurd
         public const string CrateId = "crate";
         public const float DoneDelay = 6f;
         public const float LookBackSeconds = 6f;
+        public const float FinaleTankRespawn = 4f;
 
         public DepthLabApp app;
         [Tooltip("Flat ambient while the annex runs (the dark Minecraft pack needs fill light); restored on exit.")]
@@ -189,11 +190,8 @@ namespace DepthLab.Absurd
 
         internal void OnHooked(AbsurdBody body)
         {
-            if (body.TryGetComponent(out AbsurdExplosive explosive))
-            {
-                explosive.Arm();
-                return;
-            }
+            // A tank only goes off once it is reeled all the way into the hand (OnCaught).
+            if (body.TryGetComponent(out AbsurdExplosive _)) return;
             Cue(body.decoy ? AbsurdCue.Boot : AbsurdCue.Hooked);
         }
 
@@ -202,6 +200,9 @@ namespace DepthLab.Absurd
             if (explosive.finale && finale != null)
             {
                 if (Stage == AbsurdStage.Finale) finale.OnBlast();
+                // Shot (or fished) before the pointing answer started the finale: it would stay gone and the breach
+                // could never open, so it grows back in the pool.
+                else if (Stage < AbsurdStage.Finale) explosive.RespawnIn(FinaleTankRespawn);
                 return;
             }
             Cue(AbsurdCue.TankBoom, false);
@@ -225,6 +226,12 @@ namespace DepthLab.Absurd
 
         internal void OnCaught(AbsurdBody body)
         {
+            // The tank touches the hand and the fuse starts (it throbs, then blows up right there).
+            if (body.TryGetComponent(out AbsurdExplosive explosive))
+            {
+                explosive.Arm();
+                return;
+            }
             if (body.decoy || body.id != KeyId) return;
             if (Stage == AbsurdStage.Fish) Stage = AbsurdStage.Socket;
             Cue(AbsurdCue.Caught);

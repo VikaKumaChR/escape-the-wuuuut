@@ -853,24 +853,34 @@ namespace DepthLab.Editor
             return body;
         }
 
-        /// <summary>The floating AK-47: fish it down and it is a working rifle (fires like the AK-12 on the stand).</summary>
-        private static void FloatingRifle(Transform parent, AbsurdAnnex annex, Vector3 centre)
+        /// <summary>
+        /// A gun floating in the hall: fish it down and it is a working gun in the hand (fires like the AK-12 on the
+        /// stand), with its own given shot sound and muzzle colour. <paramref name="heldRatio"/> brings a mobile-suit gun
+        /// down to a size a person can hold.
+        /// </summary>
+        private static AbsurdRifle FloatingGun(Transform parent, AbsurdAnnex annex, string name, string model, string id,
+            Vector3 centre, Quaternion rotation, float metres, float spin, float mass, float heldRatio, Color flash,
+            string sound)
         {
-            AbsurdBody body = FloatingProp(parent, "Floating AK-47", "SOV_AK47", "ak47", centre,
-                Quaternion.Euler(0f, 40f, 15f), 2, 1.1f, 7f, 4f, annex, out GameObject model);
-            if (body == null) return;
+            AbsurdBody body = FloatingProp(parent, name, model, id, centre, rotation, 2, metres, spin, mass, annex,
+                out GameObject mesh);
+            if (body == null) return null;
             Vector3 extents = body.GetComponent<BoxCollider>().size * .5f;
             Transform muzzle = Group(body.transform, "Muzzle", new Vector3(0f, extents.y * .35f, extents.z));
             AbsurdRifle rifle = body.gameObject.AddComponent<AbsurdRifle>();
             rifle.annex = annex;
-            rifle.id = "ak47";
-            rifle.model = model.transform;
+            rifle.id = id;
+            rifle.model = mesh.transform;
             rifle.muzzle = muzzle;
             rifle.floatingBody = body;
-            rifle.muzzleFlash = Particles(annex.transform, "AK-47 Muzzle Flash", 3, .06f, new Vector2(0f, .4f),
-                new Vector2(.08f, .14f), new Color(1f, .86f, .4f), .02f, 3, false);
-            rifle.impact = Particles(annex.transform, "AK-47 Bullet Impact", 6, .35f, new Vector2(.5f, 1.5f),
+            rifle.heldRatio = heldRatio;
+            rifle.shotClips = kit.Clips(sound);
+            string label = id == "ak47" ? "AK-47" : name.Replace("Floating ", "");
+            rifle.muzzleFlash = Particles(annex.transform, label + " Muzzle Flash", 3, .06f, new Vector2(0f, .4f),
+                new Vector2(.08f, .14f), flash, .02f, 3, false);
+            rifle.impact = Particles(annex.transform, label + " Bullet Impact", 6, .35f, new Vector2(.5f, 1.5f),
                 new Vector2(.08f, .16f), new Color(.75f, .72f, .65f), .05f, 8, true);
+            return rifle;
         }
 
         // ---------------------------------------------------------------- PROB06 / PROB09: the guard

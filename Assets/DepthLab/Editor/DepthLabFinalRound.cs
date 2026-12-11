@@ -54,6 +54,8 @@ namespace DepthLab.Editor
             HubAudio(app, kit);
             // Round 3: the hub crowd and its stage, new models, Lab 04 decals, the comfort vignette.
             Round3(app, kit, font);
+            // Round 4: the plane and its T-posing wingman, the new Turkmen soldiers, human birds over Lab 02.
+            Round4(app);
             // Round 2 (PROB05, PROB07, PROB08).
             CoreLightning(app, kit);
             int grounded = GroundHubProps(app);

@@ -40,7 +40,7 @@ This round moves the project toward the version we submit. Everything below is b
 | Hub drips | `minecraft ambient/cave/cave1,3,7,11` | 3D, every 14–30 s | no |
 | Tank explosion | `vgendiea`, `random/explode1–4` | 3D | no |
 | Fuse | `random/fuse` | 3D | no |
-| Rifle | `machinegun`, `Machinegun02` | 3D | no |
+| Guns (round 4: one sound each) | AK-12 `Machinegun02`, T24 `machinegun`, AK-47 `AK`, NT-1 gatling `laser`, NT-1 beam rifle `laserAssultRifle` | 3D | no |
 | Brawl hits | `damage/hit1–3`, `igimob/igimof`, `random/lever`; the soldier's last hit `Hurt01`, knocked flat `Hitdown` | 3D | no |
 | Statue hit / blast | `random/lever` (clank) / `explosion01–03` | 3D | no |
 | Guard hit / last hit / falls | `igimob/igimof`, `damage/hit1–3` / `Hurt01` / `Hitdown` | 3D | no |
@@ -94,6 +94,19 @@ All from the given pack (`Texture/minecraft`), applied by the pixel pass (`DEPTH
 | PROB20: the rifle comes back to the hub in your hand | Clearing did not stow the held items | Clearing or leaving the annex empties both hands and puts the rod and rifles back |
 | Ducks: no play after solving, purpose unclear | The task ended on a line of text | After the right answer the ducks waddle into a row, smallest to largest, so you see the size difference; then each click is a quack and a hop |
 
+## 🪧 Round 4 (2026-12-11)
+
+| Note | Change |
+|---|---|
+| The signs are too big, too loud, and get in the way | Every annex sign is 45 % of its old size, with dimmer text and a thin dim rule; the wall terminals still carry the instructions |
+| Direction on the walls | Muted amber arrows on the hall and corridor walls (never on the walls that swap with the impossible room). Each group shows only while it helps: lobby → hall door, hall → key ledge, hall → corridor door once the key is out, corridor → duck room, then round the U to the other door, and in the quiz room → the blocked exit |
+| Why does the small tank have a bomb on it? | The powder keg is gone; the tank is one odd thing among many. Hooking it does nothing special now: reel it **into your hand** and it throbs for half a second and explodes (shooting it still blows it up at once) |
+| Shooting the tank in the finale gets you stuck | Two holes closed. A finale tank blown up before the pointing answer starts the finale grows back after 4 s (it used to stay gone, so the breach could never open). And the tank jammed in the exit takes bullets: three hits during the finale blow it and the wall plug out |
+| Weapon sounds | AK-12 (the first gun) `Machinegun02`; the new **T24** (second stand beside the AK-12) `machinegun`; AK-47 `AK`; the NT-1's three-barrel gatling `laser`; the Gundam's beam rifle `laserAssultRifle`. The gatling and the beam rifle are now working guns once fished down, cut to a size a person can hold |
+| The plane in the hub sky | The **Tu-22** circles the open sky over the hub walls. Beside it flies a wingman in a T-pose, face down, picked at random from the eight soldiers each time the hub shows |
+| The new humans | The two **Turkmen** soldiers (infantry, cavalry) chat on the left of the hub (they keep chatting during the party). In **Lab 02**, a random four of the eight soldiers fly like birds above the trees, flapping their arms |
+| New given files | `Models/Plane/TU22`, `Models/Man/Turkmen_*` (skinned), `Models/Weapon/T24_weapon`, `Models/Buildings/forbiddencity` (converted, not placed yet); sounds `AK`, `laser`, `laserAssultRifle`, `negative` (converted, `negative` not used yet). All listed in [asset-sources.csv](../asset-sources.csv) |
+
 ## 📸 Review screenshots (desktop editor)
 
 <table>
@@ -119,7 +132,19 @@ All from the given pack (`Texture/minecraft`), applied by the pixel pass (`DEPTH
   </tr>
   <tr>
     <td width="50%"><img src="../images/final-round/43-menu-language-button.png" alt="main menu with the LANGUAGE button under the chapter cards"></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="../images/final-round/44-hub-sky-flight.png" alt="the Tu-22 and its T-posing wingman over the hub"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="../images/final-round/45-lab02-human-birds.png" alt="soldiers flying like birds in Lab 02"></td>
+    <td width="50%"><img src="../images/final-round/50-hub-turkmen.png" alt="the two Turkmen soldiers chatting in the hub"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="../images/final-round/46-lobby-arrows.png" alt="arrows on the lobby wall pointing at the hall door, smaller signs"></td>
+    <td width="50%"><img src="../images/final-round/48-corridor-arrows.png" alt="arrows in the corridor"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="../images/final-round/47-weapon-stands.png" alt="the AK-12 and T24 stands"></td>
+    <td width="50%"><img src="../images/final-round/49-finale-jam-shot.png" alt="three shots blow the jammed tank out of the exit"></td>
   </tr>
 </table>
 
@@ -165,14 +190,14 @@ For every platform: a **LANGUAGE** button under the four chapter cards on the ma
 | 3 | Enter the annex | Lobby terminal shows the first instruction, lamp blinks, a short beep; no robot follows you |
 | 4 | Walk into the hall, then up the nose-dived tank's barrel | Hall terminal updates; a low-poly pond with moving water; you walk up the barrel onto the turret (about 34°, no snagging) and can cast at the key from there |
 | 5 | Look at a mobile-suit statue, then shoot it eight times | It floats over a glowing pedestal, turns slowly, wears a halo; it blows apart without camera shake and reforms about 15 s later |
-| 6 | Take the rifle (stand right of the rod rack), fire at a crate | Flash at the muzzle, shot sound, controller buzz, the crate is pushed; your view does not move |
+| 6 | Take the rifle (stand right of the rod rack), fire at a crate; then the T24 on the next stand | Flash at the muzzle, shot sound (AK-12 `Machinegun02`, T24 `machinegun`), controller buzz, the crate is pushed; your view does not move |
 | 7 | Press B/Y | The rifle drops and falls; click it to take it again |
 | 8 | Take the rod, press B/Y twice (catch, then rod) | The rod drops; click to pick it up; dropped out of reach, it is back on the rack in about 2 s |
-| 9 | Cast at the small tank in the pond | Fuse hiss, the tank throbs, it explodes after ~1 s, props nearby are thrown, no camera shake, no blinding flash; it is back ~10 s later |
+| 9 | Cast at the small tank in the pond and reel it all the way in | Nothing happens on the hook; when it reaches your hand: fuse hiss, it throbs, it explodes after ~0.5 s, props nearby are thrown, no camera shake, no blinding flash; it is back ~10 s later |
 | 10 | Finish plate → fish → socket → ducks → walk → point | Door lamps turn green as each door opens |
-| 11 | In the quiz room, fish the tank in the floor pool | The jammed tank and the wall plug blow away; walk out through the breach into the first corridor; the annex finishes |
+| 11 | In the quiz room, reel the tank in the floor pool into your hand (or shoot the jammed tank three times) | The jammed tank and the wall plug blow away; walk out through the breach into the first corridor; the annex finishes |
 | 12a | In the lobby, walk away from the guard; shoot him | He follows at a polite distance, flashes red at each hit and goes down after five; he gets up about 12 s later |
-| 12b | Cast at the floating AK-47 and reel it in | The rod goes back on its rack and the AK is in your hand, ready to fire |
+| 12b | Cast at the floating AK-47 and reel it in; then the floating gatling and beam rifle | The rod goes back on its rack and the gun is in your hand, ready to fire (`AK`, `laser`, `laserAssultRifle`) |
 | 12c | In the hub, look at the core for a minute | Lightning arcs and strikes, the hall is lit by it, no flashing of the whole view |
 | 13 | In the duck room, pick the biggest duck, then click the ducks | They waddle into a row behind the rail, smallest to largest (the last is almost three times the first); each click: a quack and a hop |
 | 14 | Walk the corridors and rooms with the guard behind you | He follows into the corridors, the duck room and the quiz room, walks round the pond; anything dropped in the water splashes |
@@ -180,6 +205,9 @@ For every platform: a **LANGUAGE** button under the four chapter cards on the ma
 | 16 | Finish the annex with the rifle in your hand | Back in the hub your hands are empty; everybody dances on the stage on the left |
 | 17 | Climb the tank, then walk off its edges | You drop back to the floor every time; only on the west side does the hall wall stop you on the tank (the hull touches it), and walking back east brings you down |
 | 18 | In VR, move and turn with the stick | The edge of the view darkens briefly and clears when you stop |
+| 19 | Walk the annex following only the wall arrows | They lead from the lobby to the hall, the key, the corridor, the duck room, round the U and to the quiz room's exit; none points at a door still shut for your task |
+| 20 | In the hub, look up | The Tu-22 circles above the walls with a T-posing soldier beside it (a different one on some visits) |
+| 21 | Start Lab 02 and look up | Four soldiers flap over the trees like birds; the hidden path still works |
 | 12 | Throughout | Comfort (no dizziness), text readable, volumes balanced: **headset only, not testable in the simulator** |
 
 ## ⚖️ Asset notes
